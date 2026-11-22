@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Text;
 using Ink.Runtime;
 using TMPro;
 using UnityEngine;
@@ -23,7 +24,6 @@ public class DialogueManager : MonoBehaviour
     [SerializeField] private Animator portraitAnimator;
     private Animator layoutAnimator;
     private Action onDialogueComplete;
-
 
     [Header("Choices UI")]
     [SerializeField] private GameObject[] choices;
@@ -61,14 +61,33 @@ public class DialogueManager : MonoBehaviour
     private const string PAUSE_TAG = "pause";
     private const string POSITION_TAG = "position";
 
+    // Inline portrait syntax: <portrait:angry>
+    private const string INLINE_PORTRAIT_START = "<portrait:";
+    private const char INLINE_PORTRAIT_END = '>';
+
+    // Stores a portrait change and the character position where it happens.
+    private class PortraitChange
+    {
+        public int characterIndex;
+        public string portraitName;
+
+        public PortraitChange(int characterIndex, string portraitName)
+        {
+            this.characterIndex = characterIndex;
+            this.portraitName = portraitName;
+        }
+    }
+
     private DialogueVariables dialogueVariables;
     private float dialoguePause = 0f;
 
     private void Awake()
     {
-        if (instance != null)
+        if (instance != null && instance != this)
         {
             Debug.LogWarning("Found more than one Dialogue Manager in the scene");
+            Destroy(gameObject);
+            return;
         }
 
         instance = this;
@@ -147,7 +166,6 @@ public class DialogueManager : MonoBehaviour
         }
     }
 
-
     public void EnterDialogueMode(
         TextAsset inkJSON,
         Action onComplete = null
@@ -186,8 +204,6 @@ public class DialogueManager : MonoBehaviour
         ContinueStory();
     }
 
-
-
     private IEnumerator ExitDialogueMode()
     {
         yield return new WaitForSeconds(0.2f);
@@ -205,7 +221,6 @@ public class DialogueManager : MonoBehaviour
 
         callback?.Invoke();
     }
-
 
     private void ContinueStory()
     {
@@ -285,9 +300,131 @@ public class DialogueManager : MonoBehaviour
         yield return StartCoroutine(DisplayLine(line));
     }
 
+    // =====================================================
+    // INLINE PORTRAIT SYSTEM
+    // =====================================================
+
+    private string ParseInlinePortraits(
+        string line,
+        out List<PortraitChange> portraitChanges
+    )
+    {
+        portraitChanges = new List<PortraitChange>();
+
+        StringBuilder cleanLine = new StringBuilder();
+
+        int visibleCharacterCount = 0;
+        bool insideRichTextTag = false;
+
+        int i = 0;
+
+        while (i < line.Length)
+        {
+            // Check whether an inline portrait command starts here.
+            if (line.IndexOf(INLINE_PORTRAIT_START, i) == i)
+            {
+                int valueStart = i + INLINE_PORTRAIT_START.Length;
+
+                int endIndex = line.IndexOf(
+                    INLINE_PORTRAIT_END,
+                    valueStart
+                );
+
+                if (endIndex >= 0)
+                {
+                    string portraitName = line.Substring(
+                        valueStart,
+                        endIndex - valueStart
+                    ).Trim();
+
+                    if (!string.IsNullOrEmpty(portraitName))
+                    {
+                        portraitChanges.Add(
+                            new PortraitChange(
+                                visibleCharacterCount,
+                                portraitName
+                            )
+                        );
+                    }
+                    else
+                    {
+                        Debug.LogWarning(
+                            "Inline portrait command has an empty name."
+                        );
+                    }
+
+                    // Skip the command so it never appears in the dialogue.
+                    i = endIndex + 1;
+                    continue;
+                }
+                else
+                {
+                    Debug.LogWarning(
+                        "Inline portrait command is missing its closing '>' in: "
+                        + line
+                    );
+                }
+            }
+
+            char currentCharacter = line[i];
+
+            cleanLine.Append(currentCharacter);
+
+            // Ignore TMP rich text tags when counting characters.
+            if (currentCharacter == '<')
+            {
+                insideRichTextTag = true;
+            }
+            else if (currentCharacter == '>')
+            {
+                insideRichTextTag = false;
+            }
+            else if (!insideRichTextTag)
+            {
+                visibleCharacterCount++;
+            }
+
+            i++;
+        }
+
+        return cleanLine.ToString();
+    }
+
+    private void ApplyPortraitChanges(
+        List<PortraitChange> changes,
+        ref int currentIndex,
+        int visibleCharacters
+    )
+    {
+        while (currentIndex < changes.Count)
+        {
+            PortraitChange change = changes[currentIndex];
+
+            if (change.characterIndex > visibleCharacters)
+            {
+                break;
+            }
+
+            portraitAnimator.Play(change.portraitName);
+
+            currentIndex++;
+        }
+    }
+
+    // =====================================================
+    // DIALOGUE DISPLAY
+    // =====================================================
+
     private IEnumerator DisplayLine(string line)
     {
-        dialogueText.text = line;
+        // Extract inline portrait commands.
+        string cleanLine = ParseInlinePortraits(
+            line,
+            out List<PortraitChange> portraitChanges
+        );
+
+        // Display only the actual dialogue text.
+        dialogueText.text = cleanLine;
         dialogueText.maxVisibleCharacters = 0;
 
         continueIcon.SetActive(false);
@@ -297,11 +434,29 @@ public class DialogueManager : MonoBehaviour
 
         bool isAddingRichTextTag = false;
 
-        foreach (char letter in line.ToCharArray())
+        int portraitIndex = 0;
+
+        // Apply portrait changes that happen before the first character.
+        ApplyPortraitChanges(
+            portraitChanges,
+            ref portraitIndex,
+            0
+        );
+
+        foreach (char letter in cleanLine.ToCharArray())
         {
+            // Fast-forward dialogue.
             if (InputManager.GetInstance().GetSubmitPressed())
             {
-                dialogueText.maxVisibleCharacters = line.Length;
+                dialogueText.maxVisibleCharacters = int.MaxValue;
+
+                // Apply every remaining portrait change.
+                ApplyPortraitChanges(
+                    portraitChanges,
+                    ref portraitIndex,
+                    int.MaxValue
+                );
+
                 break;
             }
 
@@ -318,14 +473,28 @@ public class DialogueManager : MonoBehaviour
             {
                 PlayDialogueSound(
                     dialogueText.maxVisibleCharacters,
-                    dialogueText.text[dialogueText.maxVisibleCharacters]
+                    letter
                 );
 
                 dialogueText.maxVisibleCharacters++;
 
+                // Apply portrait changes at the correct text position.
+                ApplyPortraitChanges(
+                    portraitChanges,
+                    ref portraitIndex,
+                    dialogueText.maxVisibleCharacters
+                );
+
                 yield return new WaitForSeconds(typingSpeed);
             }
         }
+
+        // Catch any commands at the very end of the line.
+        ApplyPortraitChanges(
+            portraitChanges,
+            ref portraitIndex,
+            int.MaxValue
+        );
 
         // The line is fully displayed.
         // The player must press Continue before any movement starts.
@@ -336,9 +505,14 @@ public class DialogueManager : MonoBehaviour
         canContinueToNextLine = true;
     }
 
-    private void PlayDialogueSound(int currentDisplayedCharacterCount, char currentCharacter)
+    private void PlayDialogueSound(
+        int currentDisplayedCharacterCount,
+        char currentCharacter
+    )
     {
-        AudioClip[] dialogueTypingSoundClips = currentAudioInfo.dialogueTypingSoundClips;
+        AudioClip[] dialogueTypingSoundClips =
+            currentAudioInfo.dialogueTypingSoundClips;
+
         int frequencyLevel = currentAudioInfo.frequencyLevel;
         float minPitch = currentAudioInfo.minPitch;
         float maxPitch = currentAudioInfo.maxPitch;
@@ -357,7 +531,9 @@ public class DialogueManager : MonoBehaviour
             {
                 int hashCode = currentCharacter.GetHashCode();
 
-                int predictableIndex = hashCode % dialogueTypingSoundClips.Length;
+                int predictableIndex =
+                    hashCode % dialogueTypingSoundClips.Length;
+
                 soundClip = dialogueTypingSoundClips[predictableIndex];
 
                 int minPitchInt = (int)(minPitch * 100);
@@ -366,7 +542,9 @@ public class DialogueManager : MonoBehaviour
 
                 if (pitchRangeInt != 0)
                 {
-                    int predictablePitchInt = (hashCode % pitchRangeInt) + minPitchInt;
+                    int predictablePitchInt =
+                        (hashCode % pitchRangeInt) + minPitchInt;
+
                     float predictablePitch = predictablePitchInt / 100f;
 
                     audioSource.pitch = predictablePitch;
@@ -378,10 +556,17 @@ public class DialogueManager : MonoBehaviour
             }
             else
             {
-                int randomIndex = UnityEngine.Random.Range(0, dialogueTypingSoundClips.Length);
+                int randomIndex = UnityEngine.Random.Range(
+                    0,
+                    dialogueTypingSoundClips.Length
+                );
+
                 soundClip = dialogueTypingSoundClips[randomIndex];
 
-                audioSource.pitch = UnityEngine.Random.Range(minPitch, maxPitch);
+                audioSource.pitch = UnityEngine.Random.Range(
+                    minPitch,
+                    maxPitch
+                );
             }
 
             audioSource.PlayOneShot(soundClip);
@@ -396,20 +581,24 @@ public class DialogueManager : MonoBehaviour
         }
     }
 
+    // =====================================================
+    // INK TAG HANDLING
+    // =====================================================
+
     private void HandleTags(List<string> currentTags)
     {
         foreach (string tag in currentTags)
         {
-            string[] splitTag = tag.Split(':');
+            int separatorIndex = tag.IndexOf(':');
 
-            if (splitTag.Length != 2)
+            if (separatorIndex < 0)
             {
-                Debug.LogError("Tag could not be appropriately parsed: " + tag);
+                Debug.LogWarning("Tag is missing a value: " + tag);
                 continue;
             }
 
-            string tagKey = splitTag[0].Trim();
-            string tagValue = splitTag[1].Trim();
+            string tagKey = tag.Substring(0, separatorIndex).Trim();
+            string tagValue = tag.Substring(separatorIndex + 1).Trim();
 
             switch (tagKey)
             {
@@ -448,18 +637,25 @@ public class DialogueManager : MonoBehaviour
                     }
                     else
                     {
-                        Debug.LogWarning("Invalid position event ID: " + tagValue);
+                        Debug.LogWarning(
+                            "Invalid position event ID: " + tagValue
+                        );
                     }
                     break;
 
                 default:
                     Debug.LogWarning(
-                        "Tag came in but is not currently being handled: " + tag
+                        "Tag came in but is not currently being handled: "
+                        + tag
                     );
                     break;
             }
         }
     }
+
+    // =====================================================
+    // CHOICES
+    // =====================================================
 
     private void DisplayChoices()
     {
@@ -468,7 +664,8 @@ public class DialogueManager : MonoBehaviour
         if (currentChoices.Count > choices.Length)
         {
             Debug.LogError(
-                "More choices were given than the UI can support. Number of choices given: "
+                "More choices were given than the UI can support. "
+                + "Number of choices given: "
                 + currentChoices.Count
             );
         }
@@ -501,7 +698,9 @@ public class DialogueManager : MonoBehaviour
 
         if (choices.Length > 0)
         {
-            EventSystem.current.SetSelectedGameObject(choices[0].gameObject);
+            EventSystem.current.SetSelectedGameObject(
+                choices[0].gameObject
+            );
         }
     }
 
@@ -517,15 +716,24 @@ public class DialogueManager : MonoBehaviour
         }
     }
 
+    // =====================================================
+    // DIALOGUE VARIABLES
+    // =====================================================
+
     public Ink.Runtime.Object GetVariableState(string variableName)
     {
         Ink.Runtime.Object variableValue = null;
 
-        dialogueVariables.variables.TryGetValue(variableName, out variableValue);
+        dialogueVariables.variables.TryGetValue(
+            variableName,
+            out variableValue
+        );
 
         if (variableValue == null)
         {
-            Debug.LogWarning("Ink Variable was found to be null: " + variableName);
+            Debug.LogWarning(
+                "Ink Variable was found to be null: " + variableName
+            );
         }
 
         return variableValue;
