@@ -17,11 +17,14 @@ public class DialogueManager : MonoBehaviour
     [SerializeField] private TextAsset loadGlobalsJSON;
 
     [Header("Dialogue UI")]
+    [SerializeField] private GameObject portraitFrame;
+    [SerializeField] private GameObject speakerFrame;
     [SerializeField] private GameObject dialoguePanel;
     [SerializeField] private GameObject continueIcon;
     [SerializeField] private TextMeshProUGUI dialogueText;
     [SerializeField] private TextMeshProUGUI displayNameText;
     [SerializeField] private Animator portraitAnimator;
+
     private Animator layoutAnimator;
     private Action onDialogueComplete;
 
@@ -32,19 +35,38 @@ public class DialogueManager : MonoBehaviour
     [Header("Narrative Events")]
     [SerializeField] private NarrativeEventManager narrativeEventManager;
 
-    [Header("Audio")]
+    [Header("Dialogue Audio")]
     [SerializeField] private DialogueAudioInfoSO defaultAudioInfo;
     [SerializeField] private DialogueAudioInfoSO[] audioInfos;
     [SerializeField] private bool makePredictable;
+
     private DialogueAudioInfoSO currentAudioInfo;
     private Dictionary<string, DialogueAudioInfoSO> audioInfoDictionary;
     private AudioSource audioSource;
 
+    [Header("Interaction Sounds")]
+    [SerializeField] private AudioSource interactionAudioSource;
+
+    [System.Serializable]
+    public class InteractionSound
+    {
+        public string id;
+        public AudioClip clip;
+    }
+
+    [SerializeField] private InteractionSound[] interactionSounds;
+
+    private Dictionary<string, AudioClip> interactionSoundDictionary;
+
     private Story currentStory;
+
     public bool dialogueIsPlaying { get; private set; }
 
     private bool canContinueToNextLine = false;
     private bool isWaitingForEvent = false;
+
+    // Disables character typing sounds during object narration.
+    private bool suppressTypingSounds = false;
 
     // Stores a position event until the player finishes reading the line.
     private bool hasPendingPositionEvent = false;
@@ -60,6 +82,7 @@ public class DialogueManager : MonoBehaviour
     private const string AUDIO_TAG = "audio";
     private const string PAUSE_TAG = "pause";
     private const string POSITION_TAG = "position";
+    private const string EMPTY_TAG = "empty";
 
     // Inline portrait syntax: <portrait:angry>
     private const string INLINE_PORTRAIT_START = "<portrait:";
@@ -81,11 +104,18 @@ public class DialogueManager : MonoBehaviour
     private DialogueVariables dialogueVariables;
     private float dialoguePause = 0f;
 
+    // =====================================================
+    // INITIALIZATION
+    // =====================================================
+
     private void Awake()
     {
         if (instance != null && instance != this)
         {
-            Debug.LogWarning("Found more than one Dialogue Manager in the scene");
+            Debug.LogWarning(
+                "Found more than one Dialogue Manager in the scene"
+            );
+
             Destroy(gameObject);
             return;
         }
@@ -94,7 +124,19 @@ public class DialogueManager : MonoBehaviour
 
         dialogueVariables = new DialogueVariables(loadGlobalsJSON);
 
-        audioSource = this.gameObject.AddComponent<AudioSource>();
+        // AudioSource for character typing sounds.
+        audioSource = gameObject.AddComponent<AudioSource>();
+        audioSource.playOnAwake = false;
+
+        // Separate AudioSource for object interaction sounds.
+        if (interactionAudioSource == null)
+        {
+            interactionAudioSource = gameObject.AddComponent<AudioSource>();
+        }
+
+        interactionAudioSource.playOnAwake = false;
+        interactionAudioSource.spatialBlend = 0f;
+
         currentAudioInfo = defaultAudioInfo;
     }
 
@@ -121,17 +163,67 @@ public class DialogueManager : MonoBehaviour
         }
 
         InitializeAudioInfoDictionary();
+        InitializeInteractionSoundDictionary();
     }
+
+    // =====================================================
+    // AUDIO INITIALIZATION
+    // =====================================================
 
     private void InitializeAudioInfoDictionary()
     {
         audioInfoDictionary = new Dictionary<string, DialogueAudioInfoSO>();
 
-        audioInfoDictionary.Add(defaultAudioInfo.id, defaultAudioInfo);
+        if (defaultAudioInfo != null)
+        {
+            audioInfoDictionary[defaultAudioInfo.id] = defaultAudioInfo;
+        }
 
         foreach (DialogueAudioInfoSO audioInfo in audioInfos)
         {
+            if (audioInfo == null)
+                continue;
+
+            if (audioInfoDictionary.ContainsKey(audioInfo.id))
+            {
+                Debug.LogWarning(
+                    "Duplicate dialogue audio ID: " + audioInfo.id
+                );
+
+                continue;
+            }
+
             audioInfoDictionary.Add(audioInfo.id, audioInfo);
+        }
+    }
+
+    private void InitializeInteractionSoundDictionary()
+    {
+        interactionSoundDictionary = new Dictionary<string, AudioClip>();
+
+        foreach (InteractionSound sound in interactionSounds)
+        {
+            if (sound == null || sound.clip == null)
+                continue;
+
+            if (string.IsNullOrWhiteSpace(sound.id))
+            {
+                Debug.LogWarning("Interaction sound has an empty ID.");
+                continue;
+            }
+
+            string soundID = sound.id.Trim();
+
+            if (interactionSoundDictionary.ContainsKey(soundID))
+            {
+                Debug.LogWarning(
+                    "Duplicate interaction sound ID: " + soundID
+                );
+
+                continue;
+            }
+
+            interactionSoundDictionary.Add(soundID, sound.clip);
         }
     }
 
@@ -143,12 +235,54 @@ public class DialogueManager : MonoBehaviour
 
         if (audioInfo != null)
         {
-            this.currentAudioInfo = audioInfo;
+            currentAudioInfo = audioInfo;
         }
         else
         {
-            Debug.LogWarning("Failed to find audio info for id: " + id);
+            Debug.LogWarning(
+                "Failed to find dialogue audio info for ID: " + id
+            );
         }
+    }
+
+    private void PlayInteractionSound(string soundID)
+    {
+        if (interactionSoundDictionary == null)
+        {
+            Debug.LogWarning(
+                "Interaction sound dictionary has not been initialized."
+            );
+
+            return;
+        }
+
+        if (interactionSoundDictionary.TryGetValue(
+            soundID, out AudioClip clip))
+        {
+            if (clip != null)
+            {
+                interactionAudioSource.PlayOneShot(clip);
+            }
+        }
+        else
+        {
+            Debug.LogWarning(
+                "Interaction sound not found for ID: " + soundID
+            );
+        }
+    }
+
+    // =====================================================
+    // DIALOGUE UI
+    // =====================================================
+
+    private void SetCharacterFramesVisible(bool visible)
+    {
+        if (portraitFrame != null)
+            portraitFrame.SetActive(visible);
+
+        if (speakerFrame != null)
+            speakerFrame.SetActive(visible);
     }
 
     private void Update()
@@ -176,6 +310,7 @@ public class DialogueManager : MonoBehaviour
             Debug.LogWarning(
                 "Cannot start dialogue: another dialogue is already playing."
             );
+
             return;
         }
 
@@ -194,12 +329,17 @@ public class DialogueManager : MonoBehaviour
 
         dialogueVariables.StartListening(currentStory);
 
+        // Reset presentation for every new dialogue.
+        SetCharacterFramesVisible(true);
+        suppressTypingSounds = false;
+
         displayNameText.text = "???";
         portraitAnimator.Play("default");
         layoutAnimator.Play("right");
 
         hasPendingPositionEvent = false;
         isWaitingForEvent = false;
+        dialoguePause = 0f;
 
         ContinueStory();
     }
@@ -214,13 +354,24 @@ public class DialogueManager : MonoBehaviour
         dialoguePanel.SetActive(false);
         dialogueText.text = "";
 
-        SetCurrentAudioInfo(defaultAudioInfo.id);
+        // Reset audio settings for the next conversation.
+        if (defaultAudioInfo != null)
+        {
+            SetCurrentAudioInfo(defaultAudioInfo.id);
+        }
+
+        suppressTypingSounds = false;
+        SetCharacterFramesVisible(true);
 
         Action callback = onDialogueComplete;
         onDialogueComplete = null;
 
         callback?.Invoke();
     }
+
+    // =====================================================
+    // STORY PROGRESSION
+    // =====================================================
 
     private void ContinueStory()
     {
@@ -230,8 +381,7 @@ public class DialogueManager : MonoBehaviour
             return;
         }
 
-        // If the current line has a position tag,
-        // execute the movement AFTER the player presses Continue.
+        // Execute movement after the player presses Continue.
         if (hasPendingPositionEvent)
         {
             isWaitingForEvent = true;
@@ -285,7 +435,6 @@ public class DialogueManager : MonoBehaviour
         isWaitingForEvent = false;
         hasPendingPositionEvent = false;
 
-        // Continue with the next Ink line after the NPC arrives.
         ContinueStory();
     }
 
@@ -320,7 +469,6 @@ public class DialogueManager : MonoBehaviour
 
         while (i < line.Length)
         {
-            // Check whether an inline portrait command starts here.
             if (line.IndexOf(INLINE_PORTRAIT_START, i) == i)
             {
                 int valueStart = i + INLINE_PORTRAIT_START.Length;
@@ -353,7 +501,6 @@ public class DialogueManager : MonoBehaviour
                         );
                     }
 
-                    // Skip the command so it never appears in the dialogue.
                     i = endIndex + 1;
                     continue;
                 }
@@ -370,7 +517,6 @@ public class DialogueManager : MonoBehaviour
 
             cleanLine.Append(currentCharacter);
 
-            // Ignore TMP rich text tags when counting characters.
             if (currentCharacter == '<')
             {
                 insideRichTextTag = true;
@@ -417,13 +563,11 @@ public class DialogueManager : MonoBehaviour
 
     private IEnumerator DisplayLine(string line)
     {
-        // Extract inline portrait commands.
         string cleanLine = ParseInlinePortraits(
             line,
             out List<PortraitChange> portraitChanges
         );
 
-        // Display only the actual dialogue text.
         dialogueText.text = cleanLine;
         dialogueText.maxVisibleCharacters = 0;
 
@@ -436,7 +580,6 @@ public class DialogueManager : MonoBehaviour
 
         int portraitIndex = 0;
 
-        // Apply portrait changes that happen before the first character.
         ApplyPortraitChanges(
             portraitChanges,
             ref portraitIndex,
@@ -450,7 +593,6 @@ public class DialogueManager : MonoBehaviour
             {
                 dialogueText.maxVisibleCharacters = int.MaxValue;
 
-                // Apply every remaining portrait change.
                 ApplyPortraitChanges(
                     portraitChanges,
                     ref portraitIndex,
@@ -478,7 +620,6 @@ public class DialogueManager : MonoBehaviour
 
                 dialogueText.maxVisibleCharacters++;
 
-                // Apply portrait changes at the correct text position.
                 ApplyPortraitChanges(
                     portraitChanges,
                     ref portraitIndex,
@@ -489,15 +630,12 @@ public class DialogueManager : MonoBehaviour
             }
         }
 
-        // Catch any commands at the very end of the line.
         ApplyPortraitChanges(
             portraitChanges,
             ref portraitIndex,
             int.MaxValue
         );
 
-        // The line is fully displayed.
-        // The player must press Continue before any movement starts.
         continueIcon.SetActive(true);
 
         DisplayChoices();
@@ -505,73 +643,100 @@ public class DialogueManager : MonoBehaviour
         canContinueToNextLine = true;
     }
 
+    // =====================================================
+    // CHARACTER TYPING SOUNDS
+    // =====================================================
+
     private void PlayDialogueSound(
         int currentDisplayedCharacterCount,
         char currentCharacter
     )
     {
+        // Object narration must never play character typing sounds.
+        if (suppressTypingSounds)
+            return;
+
+        if (currentAudioInfo == null)
+            return;
+
         AudioClip[] dialogueTypingSoundClips =
             currentAudioInfo.dialogueTypingSoundClips;
 
+        if (dialogueTypingSoundClips == null
+            || dialogueTypingSoundClips.Length == 0)
+            return;
+
         int frequencyLevel = currentAudioInfo.frequencyLevel;
+
+        if (frequencyLevel <= 0)
+            return;
+
         float minPitch = currentAudioInfo.minPitch;
         float maxPitch = currentAudioInfo.maxPitch;
         bool stopAudioSource = currentAudioInfo.stopAudioSource;
 
-        if (currentDisplayedCharacterCount % frequencyLevel == 0)
+        if (currentDisplayedCharacterCount % frequencyLevel != 0)
+            return;
+
+        if (stopAudioSource)
         {
-            if (stopAudioSource)
+            audioSource.Stop();
+        }
+
+        AudioClip soundClip = null;
+
+        if (makePredictable)
+        {
+            int hashCode = currentCharacter.GetHashCode();
+
+            int predictableIndex =
+                ((hashCode % dialogueTypingSoundClips.Length)
+                + dialogueTypingSoundClips.Length)
+                % dialogueTypingSoundClips.Length;
+
+            soundClip = dialogueTypingSoundClips[predictableIndex];
+
+            int minPitchInt = (int)(minPitch * 100);
+            int maxPitchInt = (int)(maxPitch * 100);
+            int pitchRangeInt = maxPitchInt - minPitchInt;
+
+            if (pitchRangeInt != 0)
             {
-                audioSource.Stop();
-            }
+                int predictablePitchInt =
+                    ((hashCode % pitchRangeInt) + pitchRangeInt)
+                    % pitchRangeInt + minPitchInt;
 
-            AudioClip soundClip = null;
-
-            if (makePredictable)
-            {
-                int hashCode = currentCharacter.GetHashCode();
-
-                int predictableIndex =
-                    hashCode % dialogueTypingSoundClips.Length;
-
-                soundClip = dialogueTypingSoundClips[predictableIndex];
-
-                int minPitchInt = (int)(minPitch * 100);
-                int maxPitchInt = (int)(maxPitch * 100);
-                int pitchRangeInt = maxPitchInt - minPitchInt;
-
-                if (pitchRangeInt != 0)
-                {
-                    int predictablePitchInt =
-                        (hashCode % pitchRangeInt) + minPitchInt;
-
-                    float predictablePitch = predictablePitchInt / 100f;
-
-                    audioSource.pitch = predictablePitch;
-                }
-                else
-                {
-                    audioSource.pitch = minPitch;
-                }
+                audioSource.pitch = predictablePitchInt / 100f;
             }
             else
             {
-                int randomIndex = UnityEngine.Random.Range(
-                    0,
-                    dialogueTypingSoundClips.Length
-                );
-
-                soundClip = dialogueTypingSoundClips[randomIndex];
-
-                audioSource.pitch = UnityEngine.Random.Range(
-                    minPitch,
-                    maxPitch
-                );
+                audioSource.pitch = minPitch;
             }
+        }
+        else
+        {
+            int randomIndex = UnityEngine.Random.Range(
+                0,
+                dialogueTypingSoundClips.Length
+            );
 
+            soundClip = dialogueTypingSoundClips[randomIndex];
+
+            audioSource.pitch = UnityEngine.Random.Range(
+                minPitch,
+                maxPitch
+            );
+        }
+
+        if (soundClip != null)
+        {
             audioSource.PlayOneShot(soundClip);
         }
     }
+
+    // =====================================================
+    // CHOICES
+    // =====================================================
 
     private void HideChoices()
     {
@@ -580,82 +745,6 @@ public class DialogueManager : MonoBehaviour
             choiceButton.SetActive(false);
         }
     }
-
-    // =====================================================
-    // INK TAG HANDLING
-    // =====================================================
-
-    private void HandleTags(List<string> currentTags)
-    {
-        foreach (string tag in currentTags)
-        {
-            int separatorIndex = tag.IndexOf(':');
-
-            if (separatorIndex < 0)
-            {
-                Debug.LogWarning("Tag is missing a value: " + tag);
-                continue;
-            }
-
-            string tagKey = tag.Substring(0, separatorIndex).Trim();
-            string tagValue = tag.Substring(separatorIndex + 1).Trim();
-
-            switch (tagKey)
-            {
-                case SPEAKER_TAG:
-                    displayNameText.text = tagValue;
-                    break;
-
-                case PORTRAIT_TAG:
-                    portraitAnimator.Play(tagValue);
-                    break;
-
-                case LAYOUT_TAG:
-                    layoutAnimator.Play(tagValue);
-                    break;
-
-                case AUDIO_TAG:
-                    SetCurrentAudioInfo(tagValue);
-                    break;
-
-                case PAUSE_TAG:
-                    if (float.TryParse(
-                        tagValue,
-                        System.Globalization.NumberStyles.Float,
-                        System.Globalization.CultureInfo.InvariantCulture,
-                        out float pause))
-                    {
-                        dialoguePause = Mathf.Max(0f, pause);
-                    }
-                    break;
-
-                case POSITION_TAG:
-                    if (int.TryParse(tagValue, out int eventID))
-                    {
-                        hasPendingPositionEvent = true;
-                        pendingPositionEventID = eventID;
-                    }
-                    else
-                    {
-                        Debug.LogWarning(
-                            "Invalid position event ID: " + tagValue
-                        );
-                    }
-                    break;
-
-                default:
-                    Debug.LogWarning(
-                        "Tag came in but is not currently being handled: "
-                        + tag
-                    );
-                    break;
-            }
-        }
-    }
-
-    // =====================================================
-    // CHOICES
-    // =====================================================
 
     private void DisplayChoices()
     {
@@ -668,6 +757,8 @@ public class DialogueManager : MonoBehaviour
                 + "Number of choices given: "
                 + currentChoices.Count
             );
+
+            return;
         }
 
         int index = 0;
@@ -713,6 +804,115 @@ public class DialogueManager : MonoBehaviour
             InputManager.GetInstance().RegisterSubmitPressed();
 
             ContinueStory();
+        }
+    }
+
+    // =====================================================
+    // INK TAG HANDLING
+    // =====================================================
+
+    private void HandleTags(List<string> currentTags)
+    {
+        foreach (string tag in currentTags)
+        {
+            int separatorIndex = tag.IndexOf(':');
+
+            if (separatorIndex < 0)
+            {
+                Debug.LogWarning("Tag is missing a value: " + tag);
+                continue;
+            }
+
+            string tagKey = tag.Substring(0, separatorIndex).Trim();
+            string tagValue = tag.Substring(separatorIndex + 1).Trim();
+
+            switch (tagKey)
+            {
+                case SPEAKER_TAG:
+
+                    displayNameText.text = tagValue;
+
+                    // Restore character presentation and typing sounds.
+                    SetCharacterFramesVisible(true);
+                    suppressTypingSounds = false;
+
+                    break;
+
+                case PORTRAIT_TAG:
+
+                    portraitAnimator.Play(tagValue);
+
+                    break;
+
+                case LAYOUT_TAG:
+
+                    layoutAnimator.Play(tagValue);
+
+                    break;
+
+                case AUDIO_TAG:
+
+                    SetCurrentAudioInfo(tagValue);
+
+                    break;
+
+                case PAUSE_TAG:
+
+                    if (float.TryParse(
+                        tagValue,
+                        System.Globalization.NumberStyles.Float,
+                        System.Globalization.CultureInfo.InvariantCulture,
+                        out float pause))
+                    {
+                        dialoguePause = Mathf.Max(0f, pause);
+                    }
+                    else
+                    {
+                        Debug.LogWarning(
+                            "Invalid dialogue pause value: " + tagValue
+                        );
+                    }
+
+                    break;
+
+                case POSITION_TAG:
+
+                    if (int.TryParse(tagValue, out int eventID))
+                    {
+                        hasPendingPositionEvent = true;
+                        pendingPositionEventID = eventID;
+                    }
+                    else
+                    {
+                        Debug.LogWarning(
+                            "Invalid position event ID: " + tagValue
+                        );
+                    }
+
+                    break;
+
+                case EMPTY_TAG:
+
+                    // Hide character UI.
+                    SetCharacterFramesVisible(false);
+
+                    // Disable character typing sounds.
+                    suppressTypingSounds = true;
+
+                    // Play the interaction sound once.
+                    PlayInteractionSound(tagValue);
+
+                    break;
+
+                default:
+
+                    Debug.LogWarning(
+                        "Tag came in but is not currently being handled: "
+                        + tag
+                    );
+
+                    break;
+            }
         }
     }
 
