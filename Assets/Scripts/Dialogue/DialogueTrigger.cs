@@ -3,8 +3,23 @@ using UnityEngine;
 
 public class DialogueTrigger : MonoBehaviour
 {
+
+    public enum InteractionMode
+    {
+        NPCNarrative,
+        ObjectDialogue
+    }
+
+    [Header("Interaction Mode")]
+    [SerializeField]
+    private InteractionMode interactionMode =
+    InteractionMode.NPCNarrative;
+
     [Header("Visual Cue")]
     [SerializeField] private GameObject visualCue;
+
+    [Header("Interaction Settings")]
+    [SerializeField] private bool checkNarrativeAvailability = true;
 
     [Header("Default Ink JSON")]
     [SerializeField] private TextAsset inkJSON;
@@ -29,9 +44,19 @@ public class DialogueTrigger : MonoBehaviour
 
     private void Update()
     {
+        bool hasAvailableNarrative = true;
+
+        if (interactionMode == InteractionMode.NPCNarrative)
+        {
+            hasAvailableNarrative =
+                NarrativeEventManager.GetInstance()
+                    .HasAvailableInteractionNarrative(transform);
+        }
+
         bool canInteract =
             playerInRange &&
-            !DialogueManager.GetInstance().dialogueIsPlaying;
+            !DialogueManager.GetInstance().dialogueIsPlaying &&
+            hasAvailableNarrative;
 
         if (visualCue != null)
         {
@@ -41,10 +66,22 @@ public class DialogueTrigger : MonoBehaviour
         if (canInteract &&
             InputManager.GetInstance().GetInteractPressed())
         {
-            NarrativeEventManager.GetInstance()
-                .InteractWithNPC(transform, inkJSON);
+            if (interactionMode == InteractionMode.NPCNarrative)
+            {
+                NarrativeEventManager.GetInstance()
+                    .InteractWithNPC(transform, inkJSON);
+            }
+            else
+            {
+                if (inkJSON != null)
+                {
+                    DialogueManager.GetInstance()
+                        .EnterDialogueMode(inkJSON);
+                }
+            }
         }
     }
+
 
     private void OnTriggerEnter2D(Collider2D collider)
     {

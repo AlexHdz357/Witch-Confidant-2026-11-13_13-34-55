@@ -68,9 +68,8 @@ public class DialogueManager : MonoBehaviour
     // Disables character typing sounds during object narration.
     private bool suppressTypingSounds = false;
 
-    // Stores a position event until the player finishes reading the line.
-    private bool hasPendingPositionEvent = false;
-    private int pendingPositionEventID;
+    // Stores position events until the player advances past their dialogue lines.
+    private readonly Queue<int> pendingPositionEvents = new Queue<int>();
 
     private Coroutine displayLineCoroutine;
 
@@ -337,8 +336,9 @@ public class DialogueManager : MonoBehaviour
         portraitAnimator.Play("default");
         layoutAnimator.Play("right");
 
-        hasPendingPositionEvent = false;
+        pendingPositionEvents.Clear();
         isWaitingForEvent = false;
+        canContinueToNextLine = false;
         dialoguePause = 0f;
 
         ContinueStory();
@@ -353,6 +353,10 @@ public class DialogueManager : MonoBehaviour
         dialogueIsPlaying = false;
         dialoguePanel.SetActive(false);
         dialogueText.text = "";
+
+        pendingPositionEvents.Clear();
+        isWaitingForEvent = false;
+        canContinueToNextLine = false;
 
         // Reset audio settings for the next conversation.
         if (defaultAudioInfo != null)
@@ -381,25 +385,35 @@ public class DialogueManager : MonoBehaviour
             return;
         }
 
-        // Execute movement after the player presses Continue.
-        if (hasPendingPositionEvent)
+        // Execute queued movement commands after the player advances
+        // past the line that contained the #position tag.
+        if (pendingPositionEvents.Count > 0)
         {
             isWaitingForEvent = true;
             canContinueToNextLine = false;
 
-            continueIcon.SetActive(false);
+            if (continueIcon != null)
+                continueIcon.SetActive(false);
+
             HideChoices();
+
+            int eventID = pendingPositionEvents.Dequeue();
 
             if (narrativeEventManager != null)
             {
+                Debug.Log("Executing position event: " + eventID);
+
                 narrativeEventManager.PlayEvent(
-                    pendingPositionEventID,
+                    eventID,
                     OnNarrativeEventComplete
                 );
             }
             else
             {
-                Debug.LogWarning("NarrativeEventManager is missing!");
+                Debug.LogWarning(
+                    "NarrativeEventManager is missing! " +
+                    "Skipping position event: " + eventID
+                );
 
                 OnNarrativeEventComplete();
             }
@@ -433,8 +447,9 @@ public class DialogueManager : MonoBehaviour
     private void OnNarrativeEventComplete()
     {
         isWaitingForEvent = false;
-        hasPendingPositionEvent = false;
 
+        // ContinueStory will execute another queued movement first,
+        // if one exists. Otherwise, it generates the next Ink line.
         ContinueStory();
     }
 
@@ -879,8 +894,9 @@ public class DialogueManager : MonoBehaviour
 
                     if (int.TryParse(tagValue, out int eventID))
                     {
-                        hasPendingPositionEvent = true;
-                        pendingPositionEventID = eventID;
+                        pendingPositionEvents.Enqueue(eventID);
+
+                        Debug.Log("Position event queued: " + eventID);
                     }
                     else
                     {

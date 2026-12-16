@@ -1,4 +1,3 @@
-
 using UnityEngine;
 using System;
 using System.Collections;
@@ -86,6 +85,7 @@ public class NarrativeEventManager : MonoBehaviour
             Debug.LogWarning(
                 "Found more than one NarrativeEventManager!"
             );
+
             Destroy(gameObject);
             return;
         }
@@ -117,7 +117,7 @@ public class NarrativeEventManager : MonoBehaviour
         StartCoroutine(MoveNPC(selectedEvent, onComplete));
     }
 
-    IEnumerator MoveNPC(NarrativeEvent e, Action onComplete)
+    private IEnumerator MoveNPC(NarrativeEvent e, Action onComplete)
     {
         if (e.npc == null || e.destination == null)
         {
@@ -220,46 +220,41 @@ public class NarrativeEventManager : MonoBehaviour
     // PLAYER INTERACTION
     // =====================================================
 
+    public bool HasAvailableInteractionNarrative(Transform npc)
+    {
+        return GetNextNarrative(npc, TriggerType.Interaction) != null;
+    }
     public void InteractWithNPC(
         Transform npc,
         TextAsset defaultInkJSON
     )
     {
+        if (DialogueManager.GetInstance() == null)
+            return;
+
         if (DialogueManager.GetInstance().dialogueIsPlaying)
             return;
 
-        // Automatic narratives have priority over new interactions.
+        // Process automatic narratives first.
         if (automaticQueue.Count > 0)
         {
             ProcessAutomaticQueue();
             return;
         }
 
+        // Find the next available interaction narrative.
         DialogueNarrative selected =
             GetNextNarrative(npc, TriggerType.Interaction);
 
+        // If one exists, play it.
         if (selected != null)
         {
             StartNarrative(selected);
-            return;
         }
 
-        // No special narrative available.
-        // Use the NPC's default dialogue.
-        if (defaultInkJSON != null)
-        {
-            DialogueManager.GetInstance().EnterDialogueMode(
-                defaultInkJSON
-            );
-        }
-        else
-        {
-            Debug.LogWarning(
-                "No available narrative or default dialogue for NPC: "
-                + npc.name
-            );
-        }
+        // If none exists, do absolutely nothing.
     }
+
 
     // =====================================================
     // AUTOMATIC NARRATIVE QUEUE
