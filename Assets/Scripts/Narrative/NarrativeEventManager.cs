@@ -1,3 +1,4 @@
+
 using UnityEngine;
 using System;
 using System.Collections;
@@ -26,6 +27,50 @@ public class NarrativeEventManager : MonoBehaviour
     }
 
     public List<NarrativeEvent> events = new List<NarrativeEvent>();
+
+    // =====================================================
+    // OBJECT VISIBILITY EVENTS
+    // =====================================================
+
+    [Serializable]
+    public class ObjectVisibilityEvent
+    {
+        public int eventID;
+        public GameObject targetObject;
+    }
+
+    [Header("Object Visibility Events")]
+    public List<ObjectVisibilityEvent> objectVisibilityEvents =
+        new List<ObjectVisibilityEvent>();
+
+    public void SetObjectVisibility(int eventID, bool visible)
+    {
+        ObjectVisibilityEvent selectedEvent =
+            objectVisibilityEvents.Find(e => e.eventID == eventID);
+
+        if (selectedEvent == null)
+        {
+            Debug.LogWarning(
+                "Object visibility event not found: " + eventID
+            );
+            return;
+        }
+
+        if (selectedEvent.targetObject == null)
+        {
+            Debug.LogWarning(
+                "Target object is missing for visibility event: " + eventID
+            );
+            return;
+        }
+
+        selectedEvent.targetObject.SetActive(visible);
+
+        Debug.Log(
+            "Object visibility event " + eventID +
+            ": " + (visible ? "Shown" : "Hidden")
+        );
+    }
 
     // =====================================================
     // DIALOGUE NARRATIVES
@@ -224,6 +269,7 @@ public class NarrativeEventManager : MonoBehaviour
     {
         return GetNextNarrative(npc, TriggerType.Interaction) != null;
     }
+
     public void InteractWithNPC(
         Transform npc,
         TextAsset defaultInkJSON
@@ -235,26 +281,20 @@ public class NarrativeEventManager : MonoBehaviour
         if (DialogueManager.GetInstance().dialogueIsPlaying)
             return;
 
-        // Process automatic narratives first.
         if (automaticQueue.Count > 0)
         {
             ProcessAutomaticQueue();
             return;
         }
 
-        // Find the next available interaction narrative.
         DialogueNarrative selected =
             GetNextNarrative(npc, TriggerType.Interaction);
 
-        // If one exists, play it.
         if (selected != null)
         {
             StartNarrative(selected);
         }
-
-        // If none exists, do absolutely nothing.
     }
-
 
     // =====================================================
     // AUTOMATIC NARRATIVE QUEUE
@@ -318,7 +358,6 @@ public class NarrativeEventManager : MonoBehaviour
         if (narrative == null)
             return;
 
-        // Requirements may have changed while this was queued.
         if (!IsNarrativeEligible(narrative))
             return;
 

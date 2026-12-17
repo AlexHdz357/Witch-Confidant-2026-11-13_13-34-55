@@ -82,6 +82,8 @@ public class DialogueManager : MonoBehaviour
     private const string PAUSE_TAG = "pause";
     private const string POSITION_TAG = "position";
     private const string EMPTY_TAG = "empty";
+    private const string SHOW_TAG = "show";
+    private const string HIDE_TAG = "hide";
 
     // Inline portrait syntax: <portrait:angry>
     private const string INLINE_PORTRAIT_START = "<portrait:";
@@ -902,6 +904,63 @@ public class DialogueManager : MonoBehaviour
                     {
                         Debug.LogWarning(
                             "Invalid position event ID: " + tagValue
+                        );
+                    }
+
+                    break;
+
+                case SHOW_TAG:
+
+                    if (int.TryParse(tagValue, out int showID))
+                    {
+                        if (narrativeEventManager != null)
+                        {
+                            narrativeEventManager.SetObjectVisibility(
+                                showID,
+                                true
+                            );
+                        }
+                        else
+                        {
+                            Debug.LogWarning(
+                                "NarrativeEventManager is missing! " +
+                                "Cannot show object: " + showID
+                            );
+                        }
+                    }
+                    else
+                    {
+                        Debug.LogWarning(
+                            "Invalid show event ID: " + tagValue
+                        );
+                    }
+
+                    break;
+
+
+                case HIDE_TAG:
+
+                    if (int.TryParse(tagValue, out int hideID))
+                    {
+                        if (narrativeEventManager != null)
+                        {
+                            narrativeEventManager.SetObjectVisibility(
+                                hideID,
+                                false
+                            );
+                        }
+                        else
+                        {
+                            Debug.LogWarning(
+                                "NarrativeEventManager is missing! " +
+                                "Cannot hide object: " + hideID
+                            );
+                        }
+                    }
+                    else
+                    {
+                        Debug.LogWarning(
+                            "Invalid hide event ID: " + tagValue
                         );
                     }
 

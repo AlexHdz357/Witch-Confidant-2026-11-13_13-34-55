@@ -3,7 +3,6 @@ using UnityEngine;
 
 public class DialogueTrigger : MonoBehaviour
 {
-
     public enum InteractionMode
     {
         NPCNarrative,
@@ -13,7 +12,7 @@ public class DialogueTrigger : MonoBehaviour
     [Header("Interaction Mode")]
     [SerializeField]
     private InteractionMode interactionMode =
-    InteractionMode.NPCNarrative;
+        InteractionMode.NPCNarrative;
 
     [Header("Visual Cue")]
     [SerializeField] private GameObject visualCue;
@@ -44,18 +43,28 @@ public class DialogueTrigger : MonoBehaviour
 
     private void Update()
     {
+        NarrativeEventManager narrativeManager =
+            NarrativeEventManager.GetInstance();
+
+        DialogueManager dialogueManager =
+            DialogueManager.GetInstance();
+
+        if (dialogueManager == null)
+            return;
+
+        // Check whether this object/NPC has an available narrative.
         bool hasAvailableNarrative = true;
 
-        if (interactionMode == InteractionMode.NPCNarrative)
+        if (checkNarrativeAvailability)
         {
             hasAvailableNarrative =
-                NarrativeEventManager.GetInstance()
-                    .HasAvailableInteractionNarrative(transform);
+                narrativeManager != null &&
+                narrativeManager.HasAvailableInteractionNarrative(transform);
         }
 
         bool canInteract =
             playerInRange &&
-            !DialogueManager.GetInstance().dialogueIsPlaying &&
+            !dialogueManager.dialogueIsPlaying &&
             hasAvailableNarrative;
 
         if (visualCue != null)
@@ -63,25 +72,55 @@ public class DialogueTrigger : MonoBehaviour
             visualCue.SetActive(canInteract);
         }
 
-        if (canInteract &&
-            InputManager.GetInstance().GetInteractPressed())
+        if (!canInteract ||
+            !InputManager.GetInstance().GetInteractPressed())
         {
-            if (interactionMode == InteractionMode.NPCNarrative)
+            return;
+        }
+
+        // =================================================
+        // NPC NARRATIVE
+        // =================================================
+
+        if (interactionMode == InteractionMode.NPCNarrative)
+        {
+            if (narrativeManager != null)
             {
-                NarrativeEventManager.GetInstance()
-                    .InteractWithNPC(transform, inkJSON);
+                narrativeManager.InteractWithNPC(
+                    transform,
+                    inkJSON
+                );
+            }
+        }
+
+        // =================================================
+        // OBJECT DIALOGUE
+        // =================================================
+
+        else if (interactionMode == InteractionMode.ObjectDialogue)
+        {
+            // When availability checking is enabled,
+            // use NarrativeEventManager to track completion.
+            if (checkNarrativeAvailability)
+            {
+                if (narrativeManager != null)
+                {
+                    narrativeManager.InteractWithNPC(
+                        transform,
+                        inkJSON
+                    );
+                }
             }
             else
             {
+                // Original behavior: unrestricted object dialogue.
                 if (inkJSON != null)
                 {
-                    DialogueManager.GetInstance()
-                        .EnterDialogueMode(inkJSON);
+                    dialogueManager.EnterDialogueMode(inkJSON);
                 }
             }
         }
     }
-
 
     private void OnTriggerEnter2D(Collider2D collider)
     {
@@ -93,8 +132,13 @@ public class DialogueTrigger : MonoBehaviour
             {
                 automaticNarrativeTriggered = true;
 
-                NarrativeEventManager.GetInstance()
-                    .QueueNarrative(automaticEventID);
+                NarrativeEventManager narrativeManager =
+                    NarrativeEventManager.GetInstance();
+
+                if (narrativeManager != null)
+                {
+                    narrativeManager.QueueNarrative(automaticEventID);
+                }
             }
         }
     }
