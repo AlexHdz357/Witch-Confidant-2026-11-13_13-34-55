@@ -1,40 +1,40 @@
-Look! A WITCH! #speaker:Dr. Green #portrait:dr_green_neutral #layout:left #audio:animal_crossing_high #position:0
+Look! A WITCH! #speaker:Soldier #portrait:dr_green_neutral #layout:left #audio:animal_crossing_high #position:0
 -> main
 
 === main ===
 
-- What?! #speaker:Ms. Yellow #portrait:ms_yellow_sad #layout:right #audio:animal_crossing_mid
+- What?! #speaker:Circe #portrait:ms_yellow_sad #layout:right #audio:animal_crossing_mid
 
-- You witch! How dare you put a spell on this poor girl?!
+- You witch! How dare you put a spell on this poor girl?! #speaker:Soldier #portrait:dr_green_neutral #layout:left #audio:animal_crossing_high
 
 - Boys, take her to the castle at once! I'll deal with her!
 
 - Right! Let's go, guys! 
 
-- No! What are you doing?! 
+- No! What are you doing?! #speaker:Circe #portrait:ms_yellow_sad #layout:right #audio:animal_crossing_mid
 
 - Nooo! My baby! How dare you?! She's my daughter, you imbeciles! Don't touch her! 
 
-- Mommy! Help me! 
+- Mommy! Help me! #speaker:Siph #portrait:dr_green_sad #layout:right #audio:animal_crossing_mid
 
 - Let go of me! Mommy!
 
-- You're making a terrible mistake!
-- Get moving!
+- You're making a terrible mistake! #speaker:Circe #portrait:ms_yellow_sad #layout:right #audio:animal_crossing_mid
 
-- Mommy!
+- Get moving! #speaker:Soldier #portrait:dr_green_neutral #layout:left #audio:animal_crossing_high
 
-- Noooo!
+- Mommy! #speaker:Siph #portrait:dr_green_sad #layout:right #audio:animal_crossing_mid
 
-- The daughter disappears from view as the soldiers drag her away. The door slams shut, and her screams fade into the distance.
+- Noooo! #speaker:Circe #portrait:ms_yellow_sad #layout:right #audio:animal_crossing_mid
 
-- You'll regret this...
+- The daughter disappears from view as the soldiers drag her away. The door slams shut, and her screams fade into the distance. #empty:beep
 
-- The Witch begins casting a spell.
+- You'll regret this... #speaker:Circe #portrait:ms_yellow_sad #layout:right #audio:animal_crossing_mid
 
-- Oh, no you don't!
+- Circe begins casting a spell. #empty:beep
 
+- Oh, no you don't!  #speaker:Soldier #portrait:dr_green_neutral #layout:left #audio:animal_crossing_high
 
-- <size=200%><color=red><b>TAKE HER!</b></color></size>
+- <size=200%><color=blue><i>I swear I'll come for you Siph! </i></color></size> #speaker:Circe #portrait:ms_yellow_sad #layout:right #audio:animal_crossing_mid
 
 -> END
