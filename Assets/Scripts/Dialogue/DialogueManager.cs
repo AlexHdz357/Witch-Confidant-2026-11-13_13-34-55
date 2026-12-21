@@ -69,7 +69,8 @@ public class DialogueManager : MonoBehaviour
     private bool suppressTypingSounds = false;
 
     // Stores position events until the player advances past their dialogue lines.
-    private readonly Queue<int> pendingPositionEvents = new Queue<int>();
+    private readonly Queue<int[]> pendingPositionEvents =
+      new Queue<int[]>();
 
     private Coroutine displayLineCoroutine;
 
@@ -399,14 +400,17 @@ public class DialogueManager : MonoBehaviour
 
             HideChoices();
 
-            int eventID = pendingPositionEvents.Dequeue();
+            int[] eventIDs = pendingPositionEvents.Dequeue();
 
             if (narrativeEventManager != null)
             {
-                Debug.Log("Executing position event: " + eventID);
+                Debug.Log(
+                    "Executing simultaneous position events: " +
+                    string.Join(", ", eventIDs)
+                );
 
-                narrativeEventManager.PlayEvent(
-                    eventID,
+                narrativeEventManager.PlayEvents(
+                    eventIDs,
                     OnNarrativeEventComplete
                 );
             }
@@ -414,7 +418,7 @@ public class DialogueManager : MonoBehaviour
             {
                 Debug.LogWarning(
                     "NarrativeEventManager is missing! " +
-                    "Skipping position event: " + eventID
+                    "Skipping position events."
                 );
 
                 OnNarrativeEventComplete();
@@ -894,20 +898,41 @@ public class DialogueManager : MonoBehaviour
 
                 case POSITION_TAG:
 
-                    if (int.TryParse(tagValue, out int eventID))
-                    {
-                        pendingPositionEvents.Enqueue(eventID);
+                    string[] positionValues = tagValue.Split(',');
 
-                        Debug.Log("Position event queued: " + eventID);
-                    }
-                    else
+                    List<int> positionIDs = new List<int>();
+
+                    bool validPositionTag = true;
+
+                    foreach (string value in positionValues)
                     {
-                        Debug.LogWarning(
-                            "Invalid position event ID: " + tagValue
+                        if (int.TryParse(value.Trim(), out int parsedID))
+                        {
+                            positionIDs.Add(parsedID);
+                        }
+                        else
+                        {
+                            Debug.LogWarning(
+                                "Invalid position event ID: " + value
+                            );
+
+                            validPositionTag = false;
+                            break;
+                        }
+                    }
+
+                    if (validPositionTag && positionIDs.Count > 0)
+                    {
+                        pendingPositionEvents.Enqueue(positionIDs.ToArray());
+
+                        Debug.Log(
+                            "Position events queued: " +
+                            string.Join(", ", positionIDs)
                         );
                     }
 
                     break;
+
 
                 case SHOW_TAG:
 

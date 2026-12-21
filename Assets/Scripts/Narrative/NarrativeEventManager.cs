@@ -162,6 +162,98 @@ public class NarrativeEventManager : MonoBehaviour
         StartCoroutine(MoveNPC(selectedEvent, onComplete));
     }
 
+    public void PlayEvents(int[] eventIDs, Action onComplete)
+    {
+        if (eventIDs == null || eventIDs.Length == 0)
+        {
+            onComplete?.Invoke();
+            return;
+        }
+
+        StartCoroutine(MoveMultipleNPCs(eventIDs, onComplete));
+    }
+
+    private IEnumerator MoveMultipleNPCs(
+        int[] eventIDs,
+        Action onComplete
+    )
+    {
+        List<NarrativeEvent> selectedEvents =
+            new List<NarrativeEvent>();
+
+        foreach (int eventID in eventIDs)
+        {
+            NarrativeEvent selectedEvent =
+                events.Find(e => e.eventID == eventID);
+
+            if (selectedEvent == null)
+            {
+                Debug.LogWarning(
+                    "Event not found: " + eventID
+                );
+                continue;
+            }
+
+            if (selectedEvent.npc == null ||
+                selectedEvent.destination == null)
+            {
+                Debug.LogWarning(
+                    "Missing NPC or destination: " + eventID
+                );
+                continue;
+            }
+
+            selectedEvents.Add(selectedEvent);
+        }
+
+        if (selectedEvents.Count == 0)
+        {
+            onComplete?.Invoke();
+            yield break;
+        }
+
+        bool allArrived = false;
+
+        while (!allArrived)
+        {
+            allArrived = true;
+
+            foreach (NarrativeEvent e in selectedEvents)
+            {
+                float targetX = e.destination.position.x;
+
+                if (Mathf.Abs(e.npc.position.x - targetX) > 0.05f)
+                {
+                    allArrived = false;
+
+                    Vector3 targetPosition = new Vector3(
+                        targetX,
+                        e.npc.position.y,
+                        e.npc.position.z
+                    );
+
+                    e.npc.position = Vector3.MoveTowards(
+                        e.npc.position,
+                        targetPosition,
+                        e.moveSpeed * Time.deltaTime
+                    );
+                }
+                else
+                {
+                    e.npc.position = new Vector3(
+                        targetX,
+                        e.npc.position.y,
+                        e.npc.position.z
+                    );
+                }
+            }
+
+            yield return null;
+        }
+
+        onComplete?.Invoke();
+    }
+
     private IEnumerator MoveNPC(NarrativeEvent e, Action onComplete)
     {
         if (e.npc == null || e.destination == null)
@@ -383,6 +475,23 @@ public class NarrativeEventManager : MonoBehaviour
             () => OnNarrativeCompleted(narrative.eventID)
         );
     }
+    private void QueueEligibleAutomaticNarratives()
+    {
+        foreach (DialogueNarrative narrative in narratives)
+        {
+            if (narrative.triggerType != TriggerType.Automatic &&
+                narrative.triggerType != TriggerType.Both)
+                continue;
+
+            if (!IsNarrativeEligible(narrative))
+                continue;
+
+            if (queuedNarratives.Contains(narrative.eventID))
+                continue;
+
+            QueueNarrative(narrative.eventID);
+        }
+    }
 
     private void OnNarrativeCompleted(int eventID)
     {
@@ -397,7 +506,7 @@ public class NarrativeEventManager : MonoBehaviour
         narrativeIsPlaying = false;
 
         Debug.Log("Narrative completed: " + eventID);
-
+        QueueEligibleAutomaticNarratives();
         ProcessAutomaticQueue();
     }
 }
