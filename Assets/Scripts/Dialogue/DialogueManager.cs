@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -85,6 +84,7 @@ public class DialogueManager : MonoBehaviour
     private const string EMPTY_TAG = "empty";
     private const string SHOW_TAG = "show";
     private const string HIDE_TAG = "hide";
+    private const string TRANSITION_TAG = "transition";
 
     // Inline portrait syntax: <portrait:angry>
     private const string INLINE_PORTRAIT_START = "<portrait:";
@@ -1001,6 +1001,24 @@ public class DialogueManager : MonoBehaviour
 
                     // Play the interaction sound once.
                     PlayInteractionSound(tagValue);
+
+                    break;
+
+                case TRANSITION_TAG:
+
+                    if (ScreenTransitionManager.Instance != null)
+                    {
+                        ScreenTransitionManager.Instance.TransitionToScene(
+                            tagValue
+                        );
+                    }
+                    else
+                    {
+                        Debug.LogWarning(
+                            "ScreenTransitionManager is missing! " +
+                            "Cannot transition to scene: " + tagValue
+                        );
+                    }
 
                     break;
 

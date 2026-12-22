@@ -27,19 +27,19 @@
 
 - Noooo! #speaker:Circe #portrait:ms_yellow_sad #layout:right #audio:animal_crossing_mid
 
-- The daughter disappears from view as the soldiers drag her away. The door slams shut, and her screams fade into the distance. #layout:center #empty:beep
+- The daughter disappears from view as the soldiers drag her away. Her screams fade into the distance. #layout:center
 
-- You'll regret this... #speaker:Circe #portrait:ms_yellow_sad #layout:right #audio:animal_crossing_mid #position:10
+- Siph, i'm coming! #speaker:Circe #portrait:ms_yellow_sad #layout:right #audio:animal_crossing_mid #position:10
 
  * [Fireball]
-    Circe raises her hand and unleashes a fireball towards the soldiers.#layout:center #empty:beep #show:6 #position:11
+    Circe raises her hand and unleashes a fireball towards the soldiers.#layout:center #empty:beep #show:6 #position:11 #position:14
  
  * [Run after them]
     Circe desperately runs towards the soldiers, almost grasping her daughter.#layout:center #empty:beep #position:12,13
    
 
-- Oh, no you don't!  #speaker:Soldier #portrait:dr_green_neutral #layout:left #audio:animal_crossing_high
+- Oh, no you don't!  #speaker:Soldier #portrait:dr_green_neutral #layout:left #audio:animal_crossing_high 
 
-- <size=200%><color=blue><b>I swear I'll come for you Siph! </b></color></size> #speaker:Circe #portrait:ms_yellow_sad #layout:right #audio:animal_crossing_mid
+- <size=200%><color=blue><b>I swear I'll come for you Siph! </b></color></size> #speaker:Circe #portrait:ms_yellow_sad #layout:right #audio:animal_crossing_mid #transition:Level2
 
 -> END

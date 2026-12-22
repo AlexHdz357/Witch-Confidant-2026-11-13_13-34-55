@@ -510,3 +510,4 @@ public class NarrativeEventManager : MonoBehaviour
         ProcessAutomaticQueue();
     }
 }
+
