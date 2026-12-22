@@ -1,4 +1,4 @@
-<size=200%><color=red><b> Look! A WITCH! </b></color> #speaker:Soldier #portrait:dr_green_neutral #layout:left #audio:animal_crossing_high #hide:1 #position:3
+<size=200%><color=red><b> Look! A WITCH! </b></color> #speaker:Soldier #portrait:dr_green_neutral #layout:left #audio:animal_crossing_high #hide:1 #show:5 #position:3
 -> main
 
 === main ===
@@ -27,22 +27,19 @@
 
 - Noooo! #speaker:Circe #portrait:ms_yellow_sad #layout:right #audio:animal_crossing_mid
 
-- The daughter disappears from view as the soldiers drag her away. The door slams shut, and her screams fade into the distance. #empty:beep
+- The daughter disappears from view as the soldiers drag her away. The door slams shut, and her screams fade into the distance. #layout:center #empty:beep
 
-- You'll regret this... #speaker:Circe #portrait:ms_yellow_sad #layout:right #audio:animal_crossing_mid
+- You'll regret this... #speaker:Circe #portrait:ms_yellow_sad #layout:right #audio:animal_crossing_mid #position:10
 
  * [Fireball]
-    Circe raises her hand and unleashes a fireball towards the soldiers. #empty:beep
-
- * [Plead]
-    Circe desperately pleads with the soldiers, begging them to spare her daughter. #speaker:Circe #portrait:ms_yellow_sad #layout:right #audio:animal_crossing_mid
+    Circe raises her hand and unleashes a fireball towards the soldiers.#layout:center #empty:beep #show:4 #position:11
  
- * [Catch up]
-    Circe desperately runs towards the door, trying to catch up with the soldiers. #empty:beep
+ * [Run after them]
+    Circe desperately runs towards the soldiers, almost grasping her daughter.#layout:center #empty:beep #position:12,13
    
 
 - Oh, no you don't!  #speaker:Soldier #portrait:dr_green_neutral #layout:left #audio:animal_crossing_high
 
-- <size=200%><color=blue><i>I swear I'll come for you Siph! </i></color></size> #speaker:Circe #portrait:ms_yellow_sad #layout:right #audio:animal_crossing_mid
+- <size=200%><color=blue><b>I swear I'll come for you Siph! </b></color></size> #speaker:Circe #portrait:ms_yellow_sad #layout:right #audio:animal_crossing_mid
 
 -> END
