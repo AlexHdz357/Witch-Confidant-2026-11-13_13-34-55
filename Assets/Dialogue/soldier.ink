@@ -32,7 +32,7 @@
 - You'll regret this... #speaker:Circe #portrait:ms_yellow_sad #layout:right #audio:animal_crossing_mid #position:10
 
  * [Fireball]
-    Circe raises her hand and unleashes a fireball towards the soldiers.#layout:center #empty:beep #show:4 #position:11
+    Circe raises her hand and unleashes a fireball towards the soldiers.#layout:center #empty:beep #show:6 #position:11
  
  * [Run after them]
     Circe desperately runs towards the soldiers, almost grasping her daughter.#layout:center #empty:beep #position:12,13

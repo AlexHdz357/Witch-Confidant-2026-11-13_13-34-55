@@ -152,7 +152,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 148991312}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 18.51, y: -3.76, z: 0}
+  m_LocalPosition: {x: 27.06, y: -3.76, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
   m_Father: {fileID: 635211939}
@@ -455,7 +455,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 227341069}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 14.28, y: -4.53, z: 0}
+  m_LocalPosition: {x: 21.78, y: -4.53, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
   m_Father: {fileID: 635211939}
@@ -1112,7 +1112,7 @@ MonoBehaviour:
   - eventID: 11
     npc: {fileID: 1392463481}
     destination: {fileID: 1468237041}
-    moveSpeed: 5
+    moveSpeed: 40
   - eventID: 12
     npc: {fileID: 1925176083}
     destination: {fileID: 1809528629}
@@ -1120,7 +1120,7 @@ MonoBehaviour:
   - eventID: 13
     npc: {fileID: 1418128911}
     destination: {fileID: 148991313}
-    moveSpeed: 9
+    moveSpeed: 15
   objectVisibilityEvents:
   - eventID: 0
     targetObject: {fileID: 193219657}
@@ -3256,7 +3256,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1468237040}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 28.65, y: 3.45, z: 0}
+  m_LocalPosition: {x: 51.29, y: -3.47, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
   m_Father: {fileID: 635211939}
@@ -4275,7 +4275,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1809528628}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 19.57, y: -3.8, z: 0}
+  m_LocalPosition: {x: 28.26, y: -3.8, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
   m_Father: {fileID: 635211939}
@@ -4782,7 +4782,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1922506776}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 16.12, y: -4.54, z: 0}
+  m_LocalPosition: {x: 31.85, y: -4.54, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_Children: []
   m_Father: {fileID: 635211939}
