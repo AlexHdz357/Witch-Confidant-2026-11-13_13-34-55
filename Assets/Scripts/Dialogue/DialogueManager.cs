@@ -24,6 +24,13 @@ public class DialogueManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI displayNameText;
     [SerializeField] private Animator portraitAnimator;
 
+    [Header("Overhead Dialogue")]
+    [SerializeField] private DialogueSpeakerRegistry speakerRegistry;
+
+    private bool overheadDialogueMode = false;
+    private string currentSpeakerID = "";
+    private DialogueBubble activeBubble;
+
     private Animator layoutAnimator;
     private Action onDialogueComplete;
 
@@ -60,6 +67,7 @@ public class DialogueManager : MonoBehaviour
     private Story currentStory;
 
     public bool dialogueIsPlaying { get; private set; }
+    public bool ShouldLockPlayerMovement { get; private set; }
 
     private bool canContinueToNextLine = false;
     private bool isWaitingForEvent = false;
@@ -85,6 +93,7 @@ public class DialogueManager : MonoBehaviour
     private const string SHOW_TAG = "show";
     private const string HIDE_TAG = "hide";
     private const string TRANSITION_TAG = "transition";
+    private const string MODE_TAG = "mode";
 
     // Inline portrait syntax: <portrait:angry>
     private const string INLINE_PORTRAIT_START = "<portrait:";
@@ -149,6 +158,7 @@ public class DialogueManager : MonoBehaviour
 
     private void Start()
     {
+        ShouldLockPlayerMovement = false;
         dialogueIsPlaying = false;
         dialoguePanel.SetActive(false);
 
@@ -278,6 +288,46 @@ public class DialogueManager : MonoBehaviour
     // DIALOGUE UI
     // =====================================================
 
+    private void SetDialogueMode(bool overhead)
+    {
+        overheadDialogueMode = overhead;
+
+        // Screen dialogue locks movement.
+        // Overhead dialogue allows movement.
+        ShouldLockPlayerMovement = !overhead;
+
+        // Hide the previous character's bubble.
+        if (activeBubble != null)
+        {
+            activeBubble.Hide();
+            activeBubble = null;
+        }
+
+        if (overhead)
+        {
+            // Find the current speaker's bubble.
+            if (speakerRegistry != null)
+            {
+                activeBubble = speakerRegistry.GetBubble(
+                    currentSpeakerID
+                );
+            }
+
+            // Hide the large dialogue interface.
+            if (dialoguePanel != null)
+                dialoguePanel.SetActive(false);
+        }
+        else
+        {
+            // Restore the large dialogue interface.
+            if (dialoguePanel != null)
+                dialoguePanel.SetActive(true);
+
+            SetCharacterFramesVisible(true);
+        }
+    }
+
+
     private void SetCharacterFramesVisible(bool visible)
     {
         if (portraitFrame != null)
@@ -327,7 +377,11 @@ public class DialogueManager : MonoBehaviour
         currentStory = new Story(inkJSON.text);
 
         dialogueIsPlaying = true;
-        dialoguePanel.SetActive(true);
+
+        currentSpeakerID = "";
+
+        // Every new narrative starts in screen mode.
+        SetDialogueMode(false);
 
         dialogueVariables.StartListening(currentStory);
 
@@ -354,6 +408,17 @@ public class DialogueManager : MonoBehaviour
         dialogueVariables.StopListening(currentStory);
 
         dialogueIsPlaying = false;
+        ShouldLockPlayerMovement = false;
+
+        overheadDialogueMode = false;
+        currentSpeakerID = "";
+
+        if (activeBubble != null)
+        {
+            activeBubble.Hide();
+            activeBubble = null;
+        }
+
         dialoguePanel.SetActive(false);
         dialogueText.text = "";
 
@@ -582,6 +647,7 @@ public class DialogueManager : MonoBehaviour
     // DIALOGUE DISPLAY
     // =====================================================
 
+
     private IEnumerator DisplayLine(string line)
     {
         string cleanLine = ParseInlinePortraits(
@@ -589,10 +655,47 @@ public class DialogueManager : MonoBehaviour
             out List<PortraitChange> portraitChanges
         );
 
-        dialogueText.text = cleanLine;
-        dialogueText.maxVisibleCharacters = 0;
+        // Resolve the text component for the current presentation mode.
+        DialogueBubble lineBubble = null;
 
-        continueIcon.SetActive(false);
+        if (overheadDialogueMode)
+        {
+            lineBubble = activeBubble;
+
+            // If the speaker doesn't have a registered bubble,
+            // fall back to screen dialogue instead of losing the line.
+            if (lineBubble == null ||
+                lineBubble.DialogueText == null)
+            {
+                Debug.LogWarning(
+                    "Missing overhead dialogue bubble for: " +
+                    currentSpeakerID +
+                    ". Falling back to screen dialogue."
+                );
+
+                SetDialogueMode(false);
+            }
+        }
+
+        TextMeshProUGUI targetText = overheadDialogueMode
+            ? lineBubble.DialogueText
+            : dialogueText;
+
+        // Prepare the selected text component.
+        if (overheadDialogueMode)
+        {
+            lineBubble.Show();
+            lineBubble.PrepareLine(cleanLine);
+        }
+        else
+        {
+            targetText.text = cleanLine;
+            targetText.maxVisibleCharacters = 0;
+        }
+
+        if (continueIcon != null)
+            continueIcon.SetActive(false);
+
         HideChoices();
 
         canContinueToNextLine = false;
@@ -612,7 +715,7 @@ public class DialogueManager : MonoBehaviour
             // Fast-forward dialogue.
             if (InputManager.GetInstance().GetSubmitPressed())
             {
-                dialogueText.maxVisibleCharacters = int.MaxValue;
+                targetText.maxVisibleCharacters = int.MaxValue;
 
                 ApplyPortraitChanges(
                     portraitChanges,
@@ -635,16 +738,16 @@ public class DialogueManager : MonoBehaviour
             else
             {
                 PlayDialogueSound(
-                    dialogueText.maxVisibleCharacters,
+                    targetText.maxVisibleCharacters,
                     letter
                 );
 
-                dialogueText.maxVisibleCharacters++;
+                targetText.maxVisibleCharacters++;
 
                 ApplyPortraitChanges(
                     portraitChanges,
                     ref portraitIndex,
-                    dialogueText.maxVisibleCharacters
+                    targetText.maxVisibleCharacters
                 );
 
                 yield return new WaitForSeconds(typingSpeed);
@@ -657,12 +760,39 @@ public class DialogueManager : MonoBehaviour
             int.MaxValue
         );
 
-        continueIcon.SetActive(true);
+        // Choices require the screen interface.
+        if (overheadDialogueMode &&
+            currentStory.currentChoices.Count > 0)
+        {
+            SetDialogueMode(false);
 
-        DisplayChoices();
+            // Preserve the line that was just displayed.
+            dialogueText.text = cleanLine;
+            dialogueText.maxVisibleCharacters = int.MaxValue;
+
+            targetText = dialogueText;
+        }
+
+        if (overheadDialogueMode)
+        {
+            lineBubble.FinishLine();
+
+            if (continueIcon != null)
+                continueIcon.SetActive(false);
+
+            HideChoices();
+        }
+        else
+        {
+            if (continueIcon != null)
+                continueIcon.SetActive(true);
+
+            DisplayChoices();
+        }
 
         canContinueToNextLine = true;
     }
+
 
     // =====================================================
     // CHARACTER TYPING SOUNDS
@@ -851,11 +981,27 @@ public class DialogueManager : MonoBehaviour
             {
                 case SPEAKER_TAG:
 
-                    displayNameText.text = tagValue;
+                    currentSpeakerID = tagValue;
+
+                    if (displayNameText != null)
+                        displayNameText.text = tagValue;
 
                     // Restore character presentation and typing sounds.
-                    SetCharacterFramesVisible(true);
+                    if (!overheadDialogueMode)
+                        SetCharacterFramesVisible(true);
+
                     suppressTypingSounds = false;
+
+                    // Find the new speaker's bubble if overhead mode is active.
+                    if (overheadDialogueMode)
+                    {
+                        if (activeBubble != null)
+                            activeBubble.Hide();
+
+                        activeBubble = speakerRegistry != null
+                            ? speakerRegistry.GetBubble(currentSpeakerID)
+                            : null;
+                    }
 
                     break;
 
@@ -1017,6 +1163,29 @@ public class DialogueManager : MonoBehaviour
                         Debug.LogWarning(
                             "ScreenTransitionManager is missing! " +
                             "Cannot transition to scene: " + tagValue
+                        );
+                    }
+
+                    break;
+
+                case MODE_TAG:
+
+                    if (tagValue.Equals(
+                        "overhead",
+                        System.StringComparison.OrdinalIgnoreCase))
+                    {
+                        SetDialogueMode(true);
+                    }
+                    else if (tagValue.Equals(
+                        "screen",
+                        System.StringComparison.OrdinalIgnoreCase))
+                    {
+                        SetDialogueMode(false);
+                    }
+                    else
+                    {
+                        Debug.LogWarning(
+                            "Unknown dialogue mode: " + tagValue
                         );
                     }
 
