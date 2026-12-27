@@ -6,11 +6,21 @@ using Ink.Runtime;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
-
+using UnityEngine.InputSystem;
 public class DialogueManager : MonoBehaviour
 {
     [Header("Params")]
     [SerializeField] private float typingSpeed = 0.04f;
+
+    [Header("Submit Cooldown")]
+    [SerializeField] private float submitCooldownDuration = 1.5f;
+    private float submitCooldownUntil = 0f;
+
+    [Header("Auto Advance")]
+    [SerializeField] private float autoAdvanceDelay = 2f;
+
+    private bool autoAdvanceEnabled = false;
+    private Coroutine autoAdvanceCoroutine;
 
     [Header("Load Globals JSON")]
     [SerializeField] private TextAsset loadGlobalsJSON;
@@ -77,7 +87,7 @@ public class DialogueManager : MonoBehaviour
 
     // Stores position events until the player advances past their dialogue lines.
     private readonly Queue<int[]> pendingPositionEvents =
-      new Queue<int[]>();
+        new Queue<int[]>();
 
     private Coroutine displayLineCoroutine;
 
@@ -89,7 +99,6 @@ public class DialogueManager : MonoBehaviour
     private const string AUDIO_TAG = "audio";
     private const string PAUSE_TAG = "pause";
     private const string POSITION_TAG = "position";
-    private const string EMPTY_TAG = "empty";
     private const string SHOW_TAG = "show";
     private const string HIDE_TAG = "hide";
     private const string TRANSITION_TAG = "transition";
@@ -114,6 +123,7 @@ public class DialogueManager : MonoBehaviour
 
     private DialogueVariables dialogueVariables;
     private float dialoguePause = 0f;
+
 
     // =====================================================
     // INITIALIZATION
@@ -170,7 +180,9 @@ public class DialogueManager : MonoBehaviour
 
         foreach (GameObject choice in choices)
         {
-            choicesText[index] = choice.GetComponentInChildren<TextMeshProUGUI>();
+            choicesText[index] =
+                choice.GetComponentInChildren<TextMeshProUGUI>();
+
             index++;
         }
 
@@ -178,13 +190,15 @@ public class DialogueManager : MonoBehaviour
         InitializeInteractionSoundDictionary();
     }
 
+
     // =====================================================
     // AUDIO INITIALIZATION
     // =====================================================
 
     private void InitializeAudioInfoDictionary()
     {
-        audioInfoDictionary = new Dictionary<string, DialogueAudioInfoSO>();
+        audioInfoDictionary =
+            new Dictionary<string, DialogueAudioInfoSO>();
 
         if (defaultAudioInfo != null)
         {
@@ -284,6 +298,7 @@ public class DialogueManager : MonoBehaviour
         }
     }
 
+
     // =====================================================
     // DIALOGUE UI
     // =====================================================
@@ -327,7 +342,6 @@ public class DialogueManager : MonoBehaviour
         }
     }
 
-
     private void SetCharacterFramesVisible(bool visible)
     {
         if (portraitFrame != null)
@@ -337,20 +351,123 @@ public class DialogueManager : MonoBehaviour
             speakerFrame.SetActive(visible);
     }
 
+    // Returns true while the Submit cooldown is active.
+    private bool IsSubmitOnCooldown()
+    {
+        return Time.unscaledTime < submitCooldownUntil;
+    }
+
+    private void TryStartAutoAdvance()
+    {
+        if (!autoAdvanceEnabled)
+            return;
+
+        if (!dialogueIsPlaying)
+            return;
+
+        if (!canContinueToNextLine)
+            return;
+
+        if (isWaitingForEvent)
+            return;
+
+        if (currentStory.currentChoices.Count > 0)
+            return;
+
+        // Prevent multiple countdowns.
+        if (autoAdvanceCoroutine != null)
+            return;
+
+        autoAdvanceCoroutine = StartCoroutine(AutoAdvanceDialogue());
+    }
+
+
+    private IEnumerator AutoAdvanceDialogue()
+    {
+        yield return new WaitForSecondsRealtime(autoAdvanceDelay);
+
+        autoAdvanceCoroutine = null;
+
+        // Check everything again before advancing.
+        if (!autoAdvanceEnabled)
+            yield break;
+
+        if (!dialogueIsPlaying)
+            yield break;
+
+        if (!canContinueToNextLine)
+            yield break;
+
+        if (isWaitingForEvent)
+            yield break;
+
+        if (currentStory.currentChoices.Count > 0)
+            yield break;
+
+        ContinueStory();
+    }
+
+
+    private void StopAutoAdvance()
+    {
+        if (autoAdvanceCoroutine != null)
+        {
+            StopCoroutine(autoAdvanceCoroutine);
+            autoAdvanceCoroutine = null;
+        }
+    }
+
     private void Update()
     {
-        if (!dialogueIsPlaying)
+        // Toggle Auto-Advance with Left Ctrl.
+        if (Keyboard.current != null &&
+            Keyboard.current.leftCtrlKey.wasPressedThisFrame)
         {
+            autoAdvanceEnabled = !autoAdvanceEnabled;
+
+            Debug.Log(
+                "Auto-Advance: " +
+                (autoAdvanceEnabled ? "ON" : "OFF")
+            );
+
+            if (autoAdvanceEnabled)
+            {
+                // If a line is already finished, start its countdown.
+                TryStartAutoAdvance();
+            }
+            else
+            {
+                StopAutoAdvance();
+            }
+        }
+
+        if (!dialogueIsPlaying)
+            return;
+
+        InputManager input = InputManager.GetInstance();
+
+        if (input == null)
+            return;
+
+        // Ignore and discard Submit presses during the cooldown.
+        if (IsSubmitOnCooldown())
+        {
+            input.ClearSubmitPressed();
             return;
         }
 
         if (canContinueToNextLine
             && currentStory.currentChoices.Count == 0
-            && InputManager.GetInstance().GetSubmitPressed())
+            && input.GetSubmitPressed())
         {
             ContinueStory();
         }
     }
+
+
+    // =====================================================
+    // ENTER AND EXIT DIALOGUE
+    // =====================================================
 
     public void EnterDialogueMode(
         TextAsset inkJSON,
@@ -398,6 +515,14 @@ public class DialogueManager : MonoBehaviour
         canContinueToNextLine = false;
         dialoguePause = 0f;
 
+        // Reset the Submit cooldown for a new conversation.
+        submitCooldownUntil = 0f;
+
+        if (InputManager.GetInstance() != null)
+        {
+            InputManager.GetInstance().ClearSubmitPressed();
+        }
+
         ContinueStory();
     }
 
@@ -441,17 +566,17 @@ public class DialogueManager : MonoBehaviour
         callback?.Invoke();
     }
 
+
     // =====================================================
     // STORY PROGRESSION
     // =====================================================
 
     private void ContinueStory()
     {
+        StopAutoAdvance();
         // Don't continue while an NPC is moving.
         if (isWaitingForEvent)
-        {
             return;
-        }
 
         // Execute queued movement commands after the player advances
         // past the line that contained the #position tag.
@@ -492,11 +617,14 @@ public class DialogueManager : MonoBehaviour
             return;
         }
 
-        if (currentStory.canContinue)
+        // Keep advancing through Ink instructions that contain only tags.
+        // This allows standalone #mode tags to run before the next dialogue.
+        while (currentStory.canContinue)
         {
             if (displayLineCoroutine != null)
             {
                 StopCoroutine(displayLineCoroutine);
+                displayLineCoroutine = null;
             }
 
             canContinueToNextLine = false;
@@ -505,14 +633,21 @@ public class DialogueManager : MonoBehaviour
 
             HandleTags(currentStory.currentTags);
 
+            // A standalone tag line has no dialogue text.
+            // Its tags have already been handled, so continue to the next Ink line.
+            if (string.IsNullOrWhiteSpace(nextLine))
+            {
+                continue;
+            }
+
             displayLineCoroutine = StartCoroutine(
                 DisplayLineWithPause(nextLine)
             );
+
+            return;
         }
-        else
-        {
-            StartCoroutine(ExitDialogueMode());
-        }
+
+        StartCoroutine(ExitDialogueMode());
     }
 
     private void OnNarrativeEventComplete()
@@ -534,6 +669,7 @@ public class DialogueManager : MonoBehaviour
 
         yield return StartCoroutine(DisplayLine(line));
     }
+
 
     // =====================================================
     // INLINE PORTRAIT SYSTEM
@@ -633,9 +769,7 @@ public class DialogueManager : MonoBehaviour
             PortraitChange change = changes[currentIndex];
 
             if (change.characterIndex > visibleCharacters)
-            {
                 break;
-            }
 
             portraitAnimator.Play(change.portraitName);
 
@@ -643,13 +777,21 @@ public class DialogueManager : MonoBehaviour
         }
     }
 
+
     // =====================================================
     // DIALOGUE DISPLAY
     // =====================================================
 
-
     private IEnumerator DisplayLine(string line)
     {
+        InputManager input = InputManager.GetInstance();
+
+        // Discard any old Submit press when a new line begins.
+        if (input != null)
+        {
+            input.ClearSubmitPressed();
+        }
+
         string cleanLine = ParseInlinePortraits(
             line,
             out List<PortraitChange> portraitChanges
@@ -712,8 +854,15 @@ public class DialogueManager : MonoBehaviour
 
         foreach (char letter in cleanLine.ToCharArray())
         {
-            // Fast-forward dialogue.
-            if (InputManager.GetInstance().GetSubmitPressed())
+            input = InputManager.GetInstance();
+
+            // During the cooldown, discard all Submit presses.
+            if (input != null && IsSubmitOnCooldown())
+            {
+                input.ClearSubmitPressed();
+            }
+            // Fast-forward dialogue if Submit is pressed.
+            else if (input != null && input.GetSubmitPressed())
             {
                 targetText.maxVisibleCharacters = int.MaxValue;
 
@@ -722,6 +871,12 @@ public class DialogueManager : MonoBehaviour
                     ref portraitIndex,
                     int.MaxValue
                 );
+
+                // Start the cooldown immediately after skipping.
+                submitCooldownUntil =
+                    Time.unscaledTime + submitCooldownDuration;
+
+                input.ClearSubmitPressed();
 
                 break;
             }
@@ -791,6 +946,7 @@ public class DialogueManager : MonoBehaviour
         }
 
         canContinueToNextLine = true;
+        TryStartAutoAdvance();
     }
 
 
@@ -885,6 +1041,7 @@ public class DialogueManager : MonoBehaviour
         }
     }
 
+
     // =====================================================
     // CHOICES
     // =====================================================
@@ -952,11 +1109,15 @@ public class DialogueManager : MonoBehaviour
         {
             currentStory.ChooseChoiceIndex(choiceIndex);
 
-            InputManager.GetInstance().RegisterSubmitPressed();
+            if (InputManager.GetInstance() != null)
+            {
+                InputManager.GetInstance().RegisterSubmitPressed();
+            }
 
             ContinueStory();
         }
     }
+
 
     // =====================================================
     // INK TAG HANDLING
@@ -1005,23 +1166,59 @@ public class DialogueManager : MonoBehaviour
 
                     break;
 
+
                 case PORTRAIT_TAG:
 
                     portraitAnimator.Play(tagValue);
 
                     break;
 
+
                 case LAYOUT_TAG:
+                    {
+                        string[] layoutParts = tagValue.Split(',');
+                        string layoutName = layoutParts[0].Trim();
 
-                    layoutAnimator.Play(tagValue);
+                        if (layoutName.Equals("empty", StringComparison.OrdinalIgnoreCase))
+                        {
+                            // Play the centered narrator animation.
+                            if (layoutAnimator != null)
+                                layoutAnimator.Play("center", 0, 0f);
 
-                    break;
+                            // Hide portrait and speaker frames.
+                            SetCharacterFramesVisible(false);
+
+                            // Disable character typing sounds.
+                            suppressTypingSounds = true;
+
+                            // Play an optional interaction sound.
+                            if (layoutParts.Length > 1 &&
+                                !string.IsNullOrWhiteSpace(layoutParts[1]))
+                            {
+                                PlayInteractionSound(layoutParts[1].Trim());
+                            }
+                        }
+                        else
+                        {
+                            // Normal left/right layouts.
+                            if (layoutAnimator != null)
+                                layoutAnimator.Play(layoutName);
+
+                            // Restore character presentation.
+                            SetCharacterFramesVisible(true);
+                            suppressTypingSounds = false;
+                        }
+
+                        break;
+                    }
+
 
                 case AUDIO_TAG:
 
                     SetCurrentAudioInfo(tagValue);
 
                     break;
+
 
                 case PAUSE_TAG:
 
@@ -1041,6 +1238,7 @@ public class DialogueManager : MonoBehaviour
                     }
 
                     break;
+
 
                 case POSITION_TAG:
 
@@ -1137,18 +1335,9 @@ public class DialogueManager : MonoBehaviour
 
                     break;
 
-                case EMPTY_TAG:
 
-                    // Hide character UI.
-                    SetCharacterFramesVisible(false);
+                
 
-                    // Disable character typing sounds.
-                    suppressTypingSounds = true;
-
-                    // Play the interaction sound once.
-                    PlayInteractionSound(tagValue);
-
-                    break;
 
                 case TRANSITION_TAG:
 
@@ -1167,6 +1356,7 @@ public class DialogueManager : MonoBehaviour
                     }
 
                     break;
+
 
                 case MODE_TAG:
 
@@ -1191,6 +1381,7 @@ public class DialogueManager : MonoBehaviour
 
                     break;
 
+
                 default:
 
                     Debug.LogWarning(
@@ -1202,6 +1393,7 @@ public class DialogueManager : MonoBehaviour
             }
         }
     }
+
 
     // =====================================================
     // DIALOGUE VARIABLES
