@@ -24,6 +24,9 @@ public class NarrativeEventManager : MonoBehaviour
         public Transform npc;
         public Transform destination;
         public float moveSpeed = 2f;
+
+        [Tooltip("Blocks player movement and jumping while this event runs.")]
+        public bool blockPlayerMovement = false;
     }
 
     public List<NarrativeEvent> events = new List<NarrativeEvent>();
@@ -212,6 +215,13 @@ public class NarrativeEventManager : MonoBehaviour
             yield break;
         }
 
+        bool shouldBlockPlayer = selectedEvents.Exists(
+             e => e.blockPlayerMovement
+);
+
+        if (shouldBlockPlayer)
+            SetPlayerMovementBlocked(true);
+
         bool allArrived = false;
 
         while (!allArrived)
@@ -250,8 +260,18 @@ public class NarrativeEventManager : MonoBehaviour
 
             yield return null;
         }
-
+        if (shouldBlockPlayer)
+            SetPlayerMovementBlocked(false);
         onComplete?.Invoke();
+    }
+    private void SetPlayerMovementBlocked(bool blocked)
+    {
+        InputManager inputManager = InputManager.GetInstance();
+
+        if (inputManager != null)
+        {
+            inputManager.SetMovementInputBlocked(blocked);
+        }
     }
 
     private IEnumerator MoveNPC(NarrativeEvent e, Action onComplete)
@@ -265,6 +285,9 @@ public class NarrativeEventManager : MonoBehaviour
             onComplete?.Invoke();
             yield break;
         }
+
+        if (e.blockPlayerMovement)
+            SetPlayerMovementBlocked(true);
 
         float targetX = e.destination.position.x;
 
@@ -290,6 +313,9 @@ public class NarrativeEventManager : MonoBehaviour
             e.npc.position.y,
             e.npc.position.z
         );
+
+        if (e.blockPlayerMovement)
+            SetPlayerMovementBlocked(false);
 
         onComplete?.Invoke();
     }
@@ -508,6 +534,81 @@ public class NarrativeEventManager : MonoBehaviour
         Debug.Log("Narrative completed: " + eventID);
         QueueEligibleAutomaticNarratives();
         ProcessAutomaticQueue();
+    }
+
+    // =====================================================
+    // CHARACTER TRANSFORMATION EVENTS
+    // =====================================================
+
+    [Serializable]
+    public class CharacterTransformation
+    {
+        public int eventID;
+        public GameObject character;
+    }
+
+    [Header("Character Transformations")]
+    [SerializeField] private SpriteRenderer originalPlayerSprite;
+
+    [SerializeField]
+    private List<CharacterTransformation>
+        characterTransformations =
+        new List<CharacterTransformation>();
+
+    public bool TransformCharacter(int eventID)
+    {
+        if (originalPlayerSprite == null)
+        {
+            Debug.LogWarning(
+                "Original Player SpriteRenderer is not assigned!"
+            );
+            return false;
+        }
+
+        // ID -1 restores the original player.
+        if (eventID == -1)
+        {
+            foreach (CharacterTransformation transformation in characterTransformations)
+            {
+                if (transformation.character != null)
+                    transformation.character.SetActive(false);
+            }
+
+            originalPlayerSprite.enabled = true;
+
+            Debug.Log("Restored original player appearance.");
+
+            return true;
+        }
+
+        CharacterTransformation selectedTransformation =
+            characterTransformations.Find(e => e.eventID == eventID);
+
+        if (selectedTransformation == null ||
+            selectedTransformation.character == null)
+        {
+            Debug.LogWarning(
+                "Character transformation not found: " + eventID
+            );
+            return false;
+        }
+
+        // Hide the original player sprite.
+        originalPlayerSprite.enabled = false;
+
+        // Hide other transformed characters.
+        foreach (CharacterTransformation transformation in characterTransformations)
+        {
+            if (transformation.character != null)
+                transformation.character.SetActive(false);
+        }
+
+        // Activate selected character.
+        selectedTransformation.character.SetActive(true);
+
+        Debug.Log("Transformed into character: " + eventID);
+
+        return true;
     }
 }
 

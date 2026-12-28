@@ -14,6 +14,7 @@ public class InputManager : MonoBehaviour
 
     private static InputManager instance;
 
+    private bool movementInputBlocked = false;
     private void Awake()
     {
         if (instance != null && instance != this)
@@ -30,9 +31,25 @@ public class InputManager : MonoBehaviour
     {
         return instance;
     }
+    public void SetMovementInputBlocked(bool blocked)
+    {
+        movementInputBlocked = blocked;
+
+        if (blocked)
+        {
+            moveDirection = Vector2.zero;
+            jumpPressed = false;
+        }
+    }
 
     public void MovePressed(InputAction.CallbackContext context)
     {
+        if (movementInputBlocked)
+        {
+            moveDirection = Vector2.zero;
+            return;
+        }
+
         if (context.performed || context.canceled)
         {
             moveDirection = context.ReadValue<Vector2>();
@@ -82,11 +99,17 @@ public class InputManager : MonoBehaviour
 
     public Vector2 GetMoveDirection()
     {
-        return moveDirection;
+        return movementInputBlocked ? Vector2.zero : moveDirection;
     }
 
     public bool GetJumpPressed()
     {
+        if (movementInputBlocked)
+        {
+            jumpPressed = false;
+            return false;
+        }
+
         bool result = jumpPressed;
         jumpPressed = false;
         return result;

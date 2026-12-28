@@ -21,6 +21,11 @@ public class DialogueManager : MonoBehaviour
 
     private bool autoAdvanceEnabled = false;
     private Coroutine autoAdvanceCoroutine;
+    private bool preventAutoAdvanceForCurrentLine = false;
+
+    private bool awaitingTransformation = false;
+
+    private int pendingTransformationID = -1;
 
     [Header("Load Globals JSON")]
     [SerializeField] private TextAsset loadGlobalsJSON;
@@ -103,6 +108,7 @@ public class DialogueManager : MonoBehaviour
     private const string HIDE_TAG = "hide";
     private const string TRANSITION_TAG = "transition";
     private const string MODE_TAG = "mode";
+    private const string TRANSFORM_TAG = "transform";
 
     // Inline portrait syntax: <portrait:angry>
     private const string INLINE_PORTRAIT_START = "<portrait:";
@@ -368,6 +374,9 @@ public class DialogueManager : MonoBehaviour
         if (!canContinueToNextLine)
             return;
 
+        if (preventAutoAdvanceForCurrentLine)
+            return;
+
         if (isWaitingForEvent)
             return;
 
@@ -396,6 +405,9 @@ public class DialogueManager : MonoBehaviour
             yield break;
 
         if (!canContinueToNextLine)
+            yield break;
+
+        if (preventAutoAdvanceForCurrentLine)
             yield break;
 
         if (isWaitingForEvent)
@@ -444,6 +456,29 @@ public class DialogueManager : MonoBehaviour
         if (!dialogueIsPlaying)
             return;
 
+        // Transform character with T.
+        if (awaitingTransformation &&
+            canContinueToNextLine &&
+            Keyboard.current != null &&
+            Keyboard.current.tKey.wasPressedThisFrame)
+        {
+            if (narrativeEventManager != null)
+            {
+                bool transformed =
+                    narrativeEventManager.TransformCharacter(
+                        pendingTransformationID
+                    );
+
+                if (transformed)
+                {
+                    awaitingTransformation = false;
+                    pendingTransformationID = -1;
+
+                    Debug.Log("Transformation completed. Dialogue can continue.");
+                }
+            }
+        }
+
         InputManager input = InputManager.GetInstance();
 
         if (input == null)
@@ -457,11 +492,12 @@ public class DialogueManager : MonoBehaviour
         }
 
         if (canContinueToNextLine
+            && !awaitingTransformation
             && currentStory.currentChoices.Count == 0
             && input.GetSubmitPressed())
-        {
-            ContinueStory();
-        }
+                {
+                    ContinueStory();
+                }
     }
 
 
@@ -514,9 +550,14 @@ public class DialogueManager : MonoBehaviour
         isWaitingForEvent = false;
         canContinueToNextLine = false;
         dialoguePause = 0f;
+        awaitingTransformation = false;
+        pendingTransformationID = -1;
+        preventAutoAdvanceForCurrentLine = false;
 
         // Reset the Submit cooldown for a new conversation.
         submitCooldownUntil = 0f;
+
+
 
         if (InputManager.GetInstance() != null)
         {
@@ -556,6 +597,10 @@ public class DialogueManager : MonoBehaviour
         {
             SetCurrentAudioInfo(defaultAudioInfo.id);
         }
+
+        awaitingTransformation = false;
+        pendingTransformationID = -1;
+        preventAutoAdvanceForCurrentLine = false;
 
         suppressTypingSounds = false;
         SetCharacterFramesVisible(true);
@@ -628,6 +673,8 @@ public class DialogueManager : MonoBehaviour
             }
 
             canContinueToNextLine = false;
+
+            preventAutoAdvanceForCurrentLine = false;
 
             string nextLine = currentStory.Continue();
 
@@ -1376,6 +1423,27 @@ public class DialogueManager : MonoBehaviour
                     {
                         Debug.LogWarning(
                             "Unknown dialogue mode: " + tagValue
+                        );
+                    }
+
+                    break;
+
+                case TRANSFORM_TAG:
+
+                    if (int.TryParse(tagValue, out int transformID))
+                    {
+                        pendingTransformationID = transformID;
+
+                        awaitingTransformation = true;
+
+                        preventAutoAdvanceForCurrentLine = true;
+
+                        StopAutoAdvance();
+                    }
+                    else
+                    {
+                        Debug.LogWarning(
+                            "Invalid character transformation ID: " + tagValue
                         );
                     }
 

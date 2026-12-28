@@ -1217,62 +1217,77 @@ MonoBehaviour:
     npc: {fileID: 1100487760}
     destination: {fileID: 1811381741}
     moveSpeed: 3
+    blockPlayerMovement: 1
   - eventID: 1
     npc: {fileID: 1100487760}
     destination: {fileID: 1691799336}
     moveSpeed: 4
+    blockPlayerMovement: 1
   - eventID: 2
     npc: {fileID: 1100487760}
     destination: {fileID: 632349150}
     moveSpeed: 4
+    blockPlayerMovement: 1
   - eventID: 3
     npc: {fileID: 1418128911}
     destination: {fileID: 1885138419}
     moveSpeed: 6
+    blockPlayerMovement: 1
   - eventID: 4
     npc: {fileID: 551119415}
     destination: {fileID: 685508863}
     moveSpeed: 6
+    blockPlayerMovement: 1
   - eventID: 5
     npc: {fileID: 342673217}
     destination: {fileID: 1132367893}
     moveSpeed: 6
+    blockPlayerMovement: 1
   - eventID: 6
     npc: {fileID: 551119415}
     destination: {fileID: 1922506777}
     moveSpeed: 10
+    blockPlayerMovement: 1
   - eventID: 7
     npc: {fileID: 342673217}
     destination: {fileID: 2055421491}
     moveSpeed: 10
+    blockPlayerMovement: 1
   - eventID: 8
     npc: {fileID: 1100487760}
     destination: {fileID: 1063399034}
     moveSpeed: 10
+    blockPlayerMovement: 1
   - eventID: 9
     npc: {fileID: 1895074484}
     destination: {fileID: 324934051}
     moveSpeed: 40
+    blockPlayerMovement: 1
   - eventID: 10
     npc: {fileID: 1925176083}
     destination: {fileID: 227341070}
     moveSpeed: 5
+    blockPlayerMovement: 1
   - eventID: 11
     npc: {fileID: 1392463481}
     destination: {fileID: 1468237041}
     moveSpeed: 40
+    blockPlayerMovement: 1
   - eventID: 12
     npc: {fileID: 1925176083}
     destination: {fileID: 1809528629}
     moveSpeed: 5
+    blockPlayerMovement: 1
   - eventID: 13
     npc: {fileID: 1418128911}
     destination: {fileID: 148991313}
     moveSpeed: 15
+    blockPlayerMovement: 0
   - eventID: 14
     npc: {fileID: 1418128911}
     destination: {fileID: 483358249}
     moveSpeed: 15
+    blockPlayerMovement: 1
   objectVisibilityEvents:
   - eventID: 0
     targetObject: {fileID: 193219657}
@@ -1310,6 +1325,8 @@ MonoBehaviour:
     priority: 9
     playOnce: 1
     requiredEvents: 02000000
+  originalPlayerSprite: {fileID: 0}
+  characterTransformations: []
 --- !u!4 &408636765
 Transform:
   m_ObjectHideFlags: 0
@@ -1368,6 +1385,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   typingSpeed: 0.04
+  submitCooldownDuration: 1.5
+  autoAdvanceDelay: 2
   loadGlobalsJSON: {fileID: 4900000, guid: 887664fee91ae02418ad84c36b9b5e18, type: 3}
   portraitFrame: {fileID: 177385318}
   speakerFrame: {fileID: 386377050}
@@ -1376,6 +1395,7 @@ MonoBehaviour:
   dialogueText: {fileID: 1535608625}
   displayNameText: {fileID: 1420930866}
   portraitAnimator: {fileID: 1545818431}
+  speakerRegistry: {fileID: 0}
   choices:
   - {fileID: 316598344}
   - {fileID: 1342485346}

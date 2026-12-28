@@ -10,4 +10,5 @@ Its time for your trial, gnome#speaker:Warden2 #audio:animal_crossing_high
     #mode:screen
     -Hmm, maybe that counts as a secret he's told me?#layout:empty
     -If it is I could maybe transform into the gnome to escape... #hide:5 #hide:6
+    -<size=200%><color=yellow><i> Press T to transform into the gnome </i></color> #transform:0
     -> END
