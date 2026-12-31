@@ -2405,7 +2405,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   player: {fileID: 1925176083}
   smoothSpeed: 5
-  offset: {x: 0, y: 7.5, z: -10}
+  offset: {x: -5, y: 7.5, z: -10}
 --- !u!20 &519420031
 Camera:
   m_ObjectHideFlags: 0
@@ -4486,7 +4486,7 @@ Transform:
   m_GameObject: {fileID: 1259141856}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 4.2124243, y: -12.497983, z: 4.4198346}
-  m_LocalScale: {x: 2.479277, y: 2.4929004, z: 1}
+  m_LocalScale: {x: 5, y: 5, z: 1}
   m_Children: []
   m_Father: {fileID: 1220560818}
   m_RootOrder: 30
@@ -4569,8 +4569,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1261581312}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: -5.41, z: 0}
-  m_LocalScale: {x: 2.479277, y: 2.4929004, z: 1}
+  m_LocalPosition: {x: 0, y: -6.68, z: 0}
+  m_LocalScale: {x: 5, y: 5, z: 1}
   m_Children: []
   m_Father: {fileID: 0}
   m_RootOrder: 4
@@ -4822,7 +4822,7 @@ Transform:
   m_GameObject: {fileID: 1318822758}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 4.2124243, y: -14.377983, z: 4.4198346}
-  m_LocalScale: {x: 2.479277, y: 2.4929004, z: 1}
+  m_LocalScale: {x: 5, y: 5, z: 1}
   m_Children: []
   m_Father: {fileID: 1220560818}
   m_RootOrder: 31
