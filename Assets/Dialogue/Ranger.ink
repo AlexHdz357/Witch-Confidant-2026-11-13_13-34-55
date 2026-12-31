@@ -4,16 +4,17 @@ Hey, you there! #speaker: Warden
 
 === main ===
 - Me? #speaker: Ranger
--Yes, you. Have you seen a suspicious looking woman on your way here? #speaker: Warden
+-Yes, you. Have you seen a suspicious looking woman? #speaker: Warden
 -I'm not sure, what's in it for me? #speaker: Ranger
--Honor?... You do know I can throw you in jail for obstructing the law, right? #speaker: Warden
+-Honor?... You do know #speaker: Warden
+-I can throw you in jail for obstructing the law, right?
 -Uhhh #speaker: Ranger
 #layout:empty
 What will you do?
     + Knockout warden
-        You knockout the warden out cold #hide:0 #show:1
+        #mode: overhead
+        holy shit #speaker: Ranger
             ++Bribe the ranger?
-                #mode:overhead
                 Hmm, don't mind if I do I guess. Thank you, weird little man. #speaker: Ranger #position:0 #position: 1,2 
                 #layout:empty
                         You turn a corner and quickly hide in the alleyway between a bakery and a pub. #hide:2 #hide:3
@@ -27,10 +28,9 @@ What will you do?
                             -> END
 
             ++Intimidate the ranger?
-                #mode: overhead
                 What did I do to you? Okay I get it chill bro. #speaker: Ranger #position:1,2
                 #layout: empty 
-                        You turn a corner and quickly hide in the alleyway between a bakery and a pub. #hide:2 #hide:3
+                        Across the alleyway you can see a bakery and a pub. #hide:2 #hide:3
                             +++ Enter bakery
                             There's only one person in the bakery besides the owner.
                             #transition:Level4
@@ -41,7 +41,7 @@ What will you do?
                             -> END
     
     + Run away from warden#hide:2 #hide:3 #position: 2
-        You turn a corner and quickly hide in the alleyway between a bakery and a pub.
+        Across the alleyway you can see a bakery and a pub.
         ++ Enter bakery
             There's only one person in the bakery besides the owner.
             #transition:Level4
