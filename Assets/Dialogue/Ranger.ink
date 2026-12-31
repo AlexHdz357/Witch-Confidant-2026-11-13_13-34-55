@@ -11,10 +11,10 @@ Hey, you there! #speaker: Warden
 -Uhhh #speaker: Ranger
 #layout:empty
 What will you do?
-    + Knockout warden
+    + Knockout warden #show: 1 #hide:0
         #mode: overhead
         holy shit #speaker: Ranger
-            ++Bribe the ranger?
+            ++Bribe
                 Hmm, don't mind if I do I guess. Thank you, weird little man. #speaker: Ranger #position:0 #position: 1,2 
                 #layout:empty
                         You turn a corner and quickly hide in the alleyway between a bakery and a pub. #hide:2 #hide:3
@@ -27,10 +27,10 @@ What will you do?
                             #transition:Level5
                             -> END
 
-            ++Intimidate the ranger?
-                What did I do to you? Okay I get it chill bro. #speaker: Ranger #position:1,2
-                #layout: empty 
-                        Across the alleyway you can see a bakery and a pub. #hide:2 #hide:3
+            ++Intimidate
+                What did I do to you? Okay I get it chill bro. #speaker: Ranger #mode: overhead #position:1,2
+                
+                        Across the alleyway you can see a bakery and a pub. #layout: empty #hide:2 #hide:3
                             +++ Enter bakery
                             There's only one person in the bakery besides the owner.
                             #transition:Level4
@@ -40,7 +40,7 @@ What will you do?
                             #transition:Level5
                             -> END
     
-    + Run away from warden#hide:2 #hide:3 #position: 2
+    + Run away#hide:2 #hide:3 #position: 2
         Across the alleyway you can see a bakery and a pub.
         ++ Enter bakery
             There's only one person in the bakery besides the owner.
