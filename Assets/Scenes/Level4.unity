@@ -2011,6 +2011,22 @@ PrefabInstance:
       propertyPath: speakerID
       value: Barkeeper
       objectReference: {fileID: 0}
+    - target: {fileID: 2313873189074949889, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.031979583
+      objectReference: {fileID: 0}
+    - target: {fileID: 2313873189074949889, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.11729926
+      objectReference: {fileID: 0}
+    - target: {fileID: 2313873189074949889, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 12.111
+      objectReference: {fileID: 0}
+    - target: {fileID: 2313873189074949889, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -33.47
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
 --- !u!1 &635211938
@@ -2483,8 +2499,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 922353494}
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 16.64, y: -17.024, z: 0}
-  m_LocalScale: {x: 0.04387719, y: 0.058013484, z: 1}
+  m_LocalPosition: {x: 44.32, y: -170.61, z: 0}
+  m_LocalScale: {x: 0.13821316, y: 0.59533435, z: 1}
   m_Children:
   - {fileID: 285122789}
   m_Father: {fileID: 1925176083}
@@ -3115,9 +3131,37 @@ PrefabInstance:
       propertyPath: m_LocalScale.x
       value: 1.7508638
       objectReference: {fileID: 0}
+    - target: {fileID: 1735048804417161797, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.11
+      objectReference: {fileID: 0}
+    - target: {fileID: 1735048804417161797, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 2.44
+      objectReference: {fileID: 0}
     - target: {fileID: 2313873188941415131, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
       propertyPath: speakerID
       value: DrunkSoldier2
+      objectReference: {fileID: 0}
+    - target: {fileID: 2313873189074949889, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 8.3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2313873189265357402, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 9.92
+      objectReference: {fileID: 0}
+    - target: {fileID: 2313873189265357402, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 8.52
+      objectReference: {fileID: 0}
+    - target: {fileID: 2313873189265357402, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 337
+      objectReference: {fileID: 0}
+    - target: {fileID: 2313873189265357402, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 931
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
@@ -5860,9 +5904,29 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1735048804417161797, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 2.13
+      objectReference: {fileID: 0}
     - target: {fileID: 2313873188941415131, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
       propertyPath: speakerID
       value: DrunkSoldier3
+      objectReference: {fileID: 0}
+    - target: {fileID: 2313873189074949889, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 0.03441612
+      objectReference: {fileID: 0}
+    - target: {fileID: 2313873189074949889, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.13898484
+      objectReference: {fileID: 0}
+    - target: {fileID: 2313873189074949889, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 14.47
+      objectReference: {fileID: 0}
+    - target: {fileID: 2313873189074949889, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -39.93
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
@@ -6049,6 +6113,30 @@ PrefabInstance:
     - target: {fileID: 2313873188941415131, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
       propertyPath: speakerID
       value: DrunkSoldier
+      objectReference: {fileID: 0}
+    - target: {fileID: 2313873189074949889, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 8.32
+      objectReference: {fileID: 0}
+    - target: {fileID: 2313873189074949889, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -22.01
+      objectReference: {fileID: 0}
+    - target: {fileID: 2313873189265357402, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 9.36
+      objectReference: {fileID: 0}
+    - target: {fileID: 2313873189265357402, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 7.8600006
+      objectReference: {fileID: 0}
+    - target: {fileID: 2313873189265357402, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: -37
+      objectReference: {fileID: 0}
+    - target: {fileID: 2313873189265357402, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 254
       objectReference: {fileID: 0}
     m_RemovedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: d966e9068d7ce3e4e826a1ec67be429f, type: 3}
