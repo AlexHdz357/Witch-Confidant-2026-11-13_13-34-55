@@ -9,14 +9,14 @@ Hey, you there! #speaker: Warden
 -Honor?... You do know #speaker: Warden
 -I can throw you in jail for obstructing the law, right?
 -Uhhh #speaker: Ranger
-#layout:empty
-What will you do?
+#mode:screen
+What will you do?#layout:empty
     + Knockout warden #show: 1 #hide:0
         #mode: overhead
         holy shit #speaker: Ranger
             ++Bribe
                 Hmm, don't mind if I do I guess. Thank you, weird little man. #speaker: Ranger #position:0 #position: 1,2 
-                #layout:empty
+                #mode:screen #layout:empty
                         You turn a corner and quickly hide in the alleyway between a bakery and a pub. #hide:2 #hide:3
                             +++ Enter bakery
                             There's only one person in the bakery besides the owner.
@@ -30,7 +30,7 @@ What will you do?
             ++Intimidate
                 What did I do to you? Okay I get it chill bro. #speaker: Ranger #mode: overhead #position:1,2
                 
-                        Across the alleyway you can see a bakery and a pub. #layout: empty #hide:2 #hide:3
+                        Across the alleyway you can see a bakery and a pub. #mode:screen #layout: empty #hide:2 #hide:3
                             +++ Enter bakery
                             There's only one person in the bakery besides the owner.
                             #transition:Level4

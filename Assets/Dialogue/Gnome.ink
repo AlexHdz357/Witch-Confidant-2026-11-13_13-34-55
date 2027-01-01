@@ -6,7 +6,7 @@
     -Not really hungry, why? #speaker: Circe
     
     -Give it to me and I'll tell you where they took her,#speaker:Gnome
-    I overheard them yesterday when they dropped you off
+    -I overheard them yesterday when they dropped you off
     #mode:screen
     Give food to the gnome?#layout:empty
     * [Agree]
