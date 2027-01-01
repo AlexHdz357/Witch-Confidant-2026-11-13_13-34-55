@@ -1,4 +1,4 @@
- What? Can't you see I'm busy? #speaker:Merchant #portrait: dr_green_neutral#audio:animal_crossing_high #layout:right
+ What? Can't you see I'm busy? #speaker:Merchant #portrait: dr_green_neutral#audio:animal_crossing_high #layout:right #music:2 #loop:yes
 -> main
 
 === main ===

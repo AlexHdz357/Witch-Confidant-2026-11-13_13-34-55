@@ -1588,6 +1588,8 @@ MonoBehaviour:
   interactionSounds:
   - id: beep
     clip: {fileID: 8300000, guid: 8a68af9d93f5405428ac82bc833242bf, type: 3}
+  musicAudioSource: {fileID: 0}
+  musicTracks: []
 --- !u!1 &473778530
 GameObject:
   m_ObjectHideFlags: 0

@@ -7,6 +7,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
+
 public class DialogueManager : MonoBehaviour
 {
     [Header("Params")]
@@ -79,6 +80,20 @@ public class DialogueManager : MonoBehaviour
 
     private Dictionary<string, AudioClip> interactionSoundDictionary;
 
+    // =====================================================
+    // BACKGROUND MUSIC
+    // =====================================================
+
+    [Header("Background Music")]
+    [SerializeField] private AudioSource musicAudioSource;
+    [SerializeField] private AudioClip[] musicTracks;
+    [Range(0f, 1f)]
+    [SerializeField] private float musicVolume = 1f;
+
+    private int currentMusicID = -1;
+    private bool musicLoopEnabled = false;
+
+
     private Story currentStory;
 
     public bool dialogueIsPlaying { get; private set; }
@@ -109,6 +124,11 @@ public class DialogueManager : MonoBehaviour
     private const string TRANSITION_TAG = "transition";
     private const string MODE_TAG = "mode";
     private const string TRANSFORM_TAG = "transform";
+
+    // Music tags.
+    private const string MUSIC_TAG = "music";
+    private const string LOOP_TAG = "loop";
+    private const string STOP_TAG = "stop";
 
     // Inline portrait syntax: <portrait:angry>
     private const string INLINE_PORTRAIT_START = "<portrait:";
@@ -163,6 +183,17 @@ public class DialogueManager : MonoBehaviour
 
         interactionAudioSource.playOnAwake = false;
         interactionAudioSource.spatialBlend = 0f;
+
+        // Dedicated AudioSource for background music.
+        if (musicAudioSource == null)
+        {
+            musicAudioSource = gameObject.AddComponent<AudioSource>();
+        }
+
+        musicAudioSource.playOnAwake = false;
+        musicAudioSource.loop = false;
+        musicAudioSource.spatialBlend = 0f;
+        musicAudioSource.volume = musicVolume;
 
         currentAudioInfo = defaultAudioInfo;
     }
@@ -299,9 +330,88 @@ public class DialogueManager : MonoBehaviour
         else
         {
             Debug.LogWarning(
-                "Interaction sound not found for ID: " + soundID
+                "Interaction sound not found: " + soundID
             );
         }
+    }
+
+
+    // =====================================================
+    // BACKGROUND MUSIC CONTROL
+    // =====================================================
+
+    private void PlayMusic(int musicID)
+    {
+        if (musicTracks == null ||
+            musicID < 0 ||
+            musicID >= musicTracks.Length)
+        {
+            Debug.LogWarning(
+                "Invalid music ID: " + musicID
+            );
+
+            return;
+        }
+
+        AudioClip selectedMusic = musicTracks[musicID];
+
+        if (selectedMusic == null)
+        {
+            Debug.LogWarning(
+                "Music clip is missing for ID: " + musicID
+            );
+
+            return;
+        }
+
+        currentMusicID = musicID;
+
+        musicAudioSource.Stop();
+
+        musicAudioSource.clip = selectedMusic;
+        musicAudioSource.loop = musicLoopEnabled;
+        musicAudioSource.volume = musicVolume;
+
+        musicAudioSource.Play();
+
+        Debug.Log(
+            "Playing music ID: " + musicID
+        );
+        Debug.Log("========== MUSIC DEBUG ==========");
+        Debug.Log("Music ID: " + musicID);
+        Debug.Log("Clip: " + musicAudioSource.clip);
+        Debug.Log("Is Playing: " + musicAudioSource.isPlaying);
+        Debug.Log("Music Volume: " + musicAudioSource.volume);
+        Debug.Log("AudioListener Volume: " + AudioListener.volume);
+        Debug.Log("AudioSource Muted: " + musicAudioSource.mute);
+        Debug.Log("=================================");
+    }
+
+    private void SetMusicLoop(bool loop)
+    {
+        musicLoopEnabled = loop;
+
+        musicAudioSource.loop = loop;
+
+        Debug.Log(
+            "Music loop: " + (loop ? "ON" : "OFF")
+        );
+    }
+
+    private void StopMusic(int musicID)
+    {
+        if (currentMusicID != musicID)
+            return;
+
+        musicAudioSource.Stop();
+
+        musicAudioSource.clip = null;
+
+        currentMusicID = -1;
+
+        Debug.Log(
+            "Stopped music ID: " + musicID
+        );
     }
 
 
@@ -390,7 +500,6 @@ public class DialogueManager : MonoBehaviour
         autoAdvanceCoroutine = StartCoroutine(AutoAdvanceDialogue());
     }
 
-
     private IEnumerator AutoAdvanceDialogue()
     {
         yield return new WaitForSecondsRealtime(autoAdvanceDelay);
@@ -419,7 +528,6 @@ public class DialogueManager : MonoBehaviour
         ContinueStory();
     }
 
-
     private void StopAutoAdvance()
     {
         if (autoAdvanceCoroutine != null)
@@ -444,7 +552,6 @@ public class DialogueManager : MonoBehaviour
 
             if (autoAdvanceEnabled)
             {
-                // If a line is already finished, start its countdown.
                 TryStartAutoAdvance();
             }
             else
@@ -474,7 +581,9 @@ public class DialogueManager : MonoBehaviour
                     awaitingTransformation = false;
                     pendingTransformationID = -1;
 
-                    Debug.Log("Transformation completed. Dialogue can continue.");
+                    Debug.Log(
+                        "Transformation completed. Dialogue can continue."
+                    );
                 }
             }
         }
@@ -495,9 +604,9 @@ public class DialogueManager : MonoBehaviour
             && !awaitingTransformation
             && currentStory.currentChoices.Count == 0
             && input.GetSubmitPressed())
-                {
-                    ContinueStory();
-                }
+        {
+            ContinueStory();
+        }
     }
 
 
@@ -554,10 +663,8 @@ public class DialogueManager : MonoBehaviour
         pendingTransformationID = -1;
         preventAutoAdvanceForCurrentLine = false;
 
-        // Reset the Submit cooldown for a new conversation.
+        // Reset the Submit cooldown for a new dialogue.
         submitCooldownUntil = 0f;
-
-
 
         if (InputManager.GetInstance() != null)
         {
@@ -619,6 +726,7 @@ public class DialogueManager : MonoBehaviour
     private void ContinueStory()
     {
         StopAutoAdvance();
+
         // Don't continue while an NPC is moving.
         if (isWaitingForEvent)
             return;
@@ -663,7 +771,6 @@ public class DialogueManager : MonoBehaviour
         }
 
         // Keep advancing through Ink instructions that contain only tags.
-        // This allows standalone #mode tags to run before the next dialogue.
         while (currentStory.canContinue)
         {
             if (displayLineCoroutine != null)
@@ -681,7 +788,7 @@ public class DialogueManager : MonoBehaviour
             HandleTags(currentStory.currentTags);
 
             // A standalone tag line has no dialogue text.
-            // Its tags have already been handled, so continue to the next Ink line.
+            // Its tags have already been handled.
             if (string.IsNullOrWhiteSpace(nextLine))
             {
                 continue;
@@ -701,8 +808,6 @@ public class DialogueManager : MonoBehaviour
     {
         isWaitingForEvent = false;
 
-        // ContinueStory will execute another queued movement first,
-        // if one exists. Otherwise, it generates the next Ink line.
         ContinueStory();
     }
 
@@ -851,8 +956,6 @@ public class DialogueManager : MonoBehaviour
         {
             lineBubble = activeBubble;
 
-            // If the speaker doesn't have a registered bubble,
-            // fall back to screen dialogue instead of losing the line.
             if (lineBubble == null ||
                 lineBubble.DialogueText == null)
             {
@@ -903,7 +1006,7 @@ public class DialogueManager : MonoBehaviour
         {
             input = InputManager.GetInstance();
 
-            // During the cooldown, discard all Submit presses.
+            // During the cooldown, discard Submit presses.
             if (input != null && IsSubmitOnCooldown())
             {
                 input.ClearSubmitPressed();
@@ -919,7 +1022,6 @@ public class DialogueManager : MonoBehaviour
                     int.MaxValue
                 );
 
-                // Start the cooldown immediately after skipping.
                 submitCooldownUntil =
                     Time.unscaledTime + submitCooldownDuration;
 
@@ -968,7 +1070,6 @@ public class DialogueManager : MonoBehaviour
         {
             SetDialogueMode(false);
 
-            // Preserve the line that was just displayed.
             dialogueText.text = cleanLine;
             dialogueText.maxVisibleCharacters = int.MaxValue;
 
@@ -1006,7 +1107,6 @@ public class DialogueManager : MonoBehaviour
         char currentCharacter
     )
     {
-        // Object narration must never play character typing sounds.
         if (suppressTypingSounds)
             return;
 
@@ -1194,13 +1294,11 @@ public class DialogueManager : MonoBehaviour
                     if (displayNameText != null)
                         displayNameText.text = tagValue;
 
-                    // Restore character presentation and typing sounds.
                     if (!overheadDialogueMode)
                         SetCharacterFramesVisible(true);
 
                     suppressTypingSounds = false;
 
-                    // Find the new speaker's bubble if overhead mode is active.
                     if (overheadDialogueMode)
                     {
                         if (activeBubble != null)
@@ -1226,19 +1324,17 @@ public class DialogueManager : MonoBehaviour
                         string[] layoutParts = tagValue.Split(',');
                         string layoutName = layoutParts[0].Trim();
 
-                        if (layoutName.Equals("empty", StringComparison.OrdinalIgnoreCase))
+                        if (layoutName.Equals(
+                            "empty",
+                            StringComparison.OrdinalIgnoreCase))
                         {
-                            // Play the centered narrator animation.
                             if (layoutAnimator != null)
                                 layoutAnimator.Play("center", 0, 0f);
 
-                            // Hide portrait and speaker frames.
                             SetCharacterFramesVisible(false);
 
-                            // Disable character typing sounds.
                             suppressTypingSounds = true;
 
-                            // Play an optional interaction sound.
                             if (layoutParts.Length > 1 &&
                                 !string.IsNullOrWhiteSpace(layoutParts[1]))
                             {
@@ -1247,11 +1343,9 @@ public class DialogueManager : MonoBehaviour
                         }
                         else
                         {
-                            // Normal left/right layouts.
                             if (layoutAnimator != null)
                                 layoutAnimator.Play(layoutName);
 
-                            // Restore character presentation.
                             SetCharacterFramesVisible(true);
                             suppressTypingSounds = false;
                         }
@@ -1383,7 +1477,64 @@ public class DialogueManager : MonoBehaviour
                     break;
 
 
-                
+                // =============================================
+                // MUSIC TAGS
+                // =============================================
+
+                case MUSIC_TAG:
+
+                    if (int.TryParse(tagValue, out int musicID))
+                    {
+                        PlayMusic(musicID);
+                    }
+                    else
+                    {
+                        Debug.LogWarning(
+                            "Invalid music ID: " + tagValue
+                        );
+                    }
+
+                    break;
+
+
+                case LOOP_TAG:
+
+                    if (tagValue.Equals(
+                        "yes",
+                        StringComparison.OrdinalIgnoreCase))
+                    {
+                        SetMusicLoop(true);
+                    }
+                    else if (tagValue.Equals(
+                        "no",
+                        StringComparison.OrdinalIgnoreCase))
+                    {
+                        SetMusicLoop(false);
+                    }
+                    else
+                    {
+                        Debug.LogWarning(
+                            "Invalid loop value: " + tagValue
+                        );
+                    }
+
+                    break;
+
+
+                case STOP_TAG:
+
+                    if (int.TryParse(tagValue, out int stopMusicID))
+                    {
+                        StopMusic(stopMusicID);
+                    }
+                    else
+                    {
+                        Debug.LogWarning(
+                            "Invalid stop music ID: " + tagValue
+                        );
+                    }
+
+                    break;
 
 
                 case TRANSITION_TAG:
@@ -1409,13 +1560,13 @@ public class DialogueManager : MonoBehaviour
 
                     if (tagValue.Equals(
                         "overhead",
-                        System.StringComparison.OrdinalIgnoreCase))
+                        StringComparison.OrdinalIgnoreCase))
                     {
                         SetDialogueMode(true);
                     }
                     else if (tagValue.Equals(
                         "screen",
-                        System.StringComparison.OrdinalIgnoreCase))
+                        StringComparison.OrdinalIgnoreCase))
                     {
                         SetDialogueMode(false);
                     }
@@ -1427,6 +1578,7 @@ public class DialogueManager : MonoBehaviour
                     }
 
                     break;
+
 
                 case TRANSFORM_TAG:
 

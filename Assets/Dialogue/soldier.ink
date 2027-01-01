@@ -1,4 +1,4 @@
-<size=200%><color=red><b> Look! A WITCH! </b></color> #speaker:Soldier #portrait:dr_green_neutral #layout:left #audio:animal_crossing_high #hide:1 #show:5 #position:3
+<size=200%><color=red><b> Look! A WITCH! </b></color> #speaker:Soldier #portrait:dr_green_neutral #layout:left #audio:animal_crossing_high #hide:1 #show:5 #position:3 #music:1 #loop:yes
 -> main
 
 === main ===
@@ -40,6 +40,6 @@
 
 - Oh, no you don't!  #speaker:Soldier #portrait:dr_green_neutral #layout:left #audio:animal_crossing_high 
 
-- <size=200%><color=blue><b>I swear I'll come for you Siph! </b></color></size> #speaker:Circe #portrait:ms_yellow_sad #layout:right #audio:animal_crossing_mid #transition:Level2
+- <size=200%><color=blue><b>I swear I'll come for you Siph! </b></color></size> #speaker:Circe #portrait:ms_yellow_sad #layout:right #audio:animal_crossing_mid #transition:Level2 #stop:1
 
 -> END

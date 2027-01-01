@@ -1,4 +1,4 @@
-#mode:overhead
+#mode:overhead #music:2 #loop:yes
 Hey! Ho! Pour the ale! #speaker:DrunkSoldier
 -> main
 

@@ -9,6 +9,6 @@
 
 - It'll be ready in 5 minutes.  #speaker:Ms. Yellow #portrait:ms_yellow_happy #layout:right #audio:animal_crossing_mid #show:2 #hide:4
 
--Yayyyy, thanks Mom! #speaker:Dr. Green #portrait:dr_green_happy #layout:left #audio:animal_crossing_high #hide:3
+-Yayyyy, thanks Mom! #speaker:Dr. Green #portrait:dr_green_happy #layout:left #audio:animal_crossing_high #hide:3 #stop:0
 
     -> END

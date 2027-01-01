@@ -1,4 +1,4 @@
-Mom? #speaker:Siph #portrait:dr_green_neutral #layout:left #audio:animal_crossing_high
+Mom? #speaker:Siph #portrait:dr_green_neutral #layout:left #audio:animal_crossing_high #music:0 #loop:yes
 -> main
 
 === main ===

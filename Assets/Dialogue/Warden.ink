@@ -1,4 +1,4 @@
-You're finally awake, I'm here to make sure you survive until your trial so eat up.#speaker: Warden #portrait:dr_green_neutral #layout:left #audio:animal_crossing_high #position:0 
+You're finally awake, I'm here to make sure you survive until your trial so eat up.#speaker: Warden #portrait:dr_green_neutral #layout:left #audio:animal_crossing_high #position:0 #music:2 #loop:yes
 -> main
 
 === main ===

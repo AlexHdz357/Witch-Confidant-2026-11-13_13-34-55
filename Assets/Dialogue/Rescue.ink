@@ -5,8 +5,8 @@
 === main ===
 #mode: screen #layout:empty
 -<size=200%><color=yellow><i> Press T to transform into the soldier </i></color> #transform:0
--Siph has to be around here somewhere... 
--<size=200%><color=red><b> Please! Let me leave! I swear I'm not under a spell! </b></color>
+-Siph has to be around here somewhere... #stop:2 
+-<size=200%><color=red><b> Please! Let me leave! I swear I'm not under a spell! </b></color> #music:1 #loop:yes
 #mode: overhead
 -Siph! Finally! #speaker: Circe #position:0
 #mode: screen
@@ -18,14 +18,14 @@
 -Hey guys, I was told to swap places with you, I'm the new recruit. #speaker: Circe
 -Yayy, we're free! #speaker:Guard2
 -About time, lucky us. #speaker:Guard
--Come on, you bewitched girl!#speaker:Circe #position:1,2,5
+-Come on, you bewitched girl!#speaker:Circe #position:1,2,5 #stop:1
 -Please let me go! I'm not under a spell, I swear! #speaker:Siph
 -I'm sorry I yelled, I know you are not under a spell. #speaker:Circe
 -Wait, what? #speaker:Siph
 #mode: screen
 -<size=200%><color=yellow><i> Press T to transform into yourself again </i></color> #transform:1 #layout: empty
 #mode: overhead
--<size=200%><color=blue><b> Mommy! </b></color> #speaker: Siph #position:7
+-<size=200%><color=blue><b> Mommy! </b></color> #speaker: Siph #position:7 #music:0#loop:yes
 -Oh Siph, I'm so glad you're okay. Let's get out of here now, okay? #speaker: Circe
 -I knew you'd come save me! #speaker: Siph
 -Just to be safe though I'll transform into a soldier again, okay? #speaker: Circe
