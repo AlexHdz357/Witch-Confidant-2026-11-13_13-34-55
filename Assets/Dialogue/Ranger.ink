@@ -20,11 +20,11 @@ What will you do?#layout:empty
                         You turn a corner and quickly hide in the alleyway between a bakery and a pub. #hide:2 #hide:3
                             +++ Enter bakery
                             There's only one person in the bakery besides the owner.
-                            #transition:Level4
+                            #transition:Level5
                             -> END
                             +++ Enter pub
                             You find a group of drunk soldiers crying inside.
-                            #transition:Level5
+                            #transition:Level4
                             -> END
 
             ++Intimidate
@@ -33,21 +33,21 @@ What will you do?#layout:empty
                         Across the alleyway you can see a bakery and a pub. #mode:screen #layout: empty #hide:2 #hide:3
                             +++ Enter bakery
                             There's only one person in the bakery besides the owner.
-                            #transition:Level4
+                            #transition:Level5
                             -> END
                             +++ Enter pub
                             You find a group of drunk soldiers crying inside.
-                            #transition:Level5
+                            #transition:Level4
                             -> END
     
     + Run away#hide:2 #hide:3 #position: 2
         Across the alleyway you can see a bakery and a pub.
         ++ Enter bakery
             There's only one person in the bakery besides the owner.
-            #transition:Level4
+            #transition:Level5
             -> END
         ++ Enter pub
             You find a group of drunk soldiers crying inside.
-            #transition:Level5
+            #transition:Level4
             -> END
             

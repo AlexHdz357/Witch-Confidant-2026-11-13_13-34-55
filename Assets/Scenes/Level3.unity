@@ -989,17 +989,17 @@ MonoBehaviour:
     npc: {fileID: 2125190832}
     destination: {fileID: 1687285352}
     moveSpeed: 4
-    blockPlayerMovement: 0
+    blockPlayerMovement: 1
   - eventID: 1
     npc: {fileID: 2125190832}
     destination: {fileID: 1942953541}
     moveSpeed: 6
-    blockPlayerMovement: 0
+    blockPlayerMovement: 1
   - eventID: 2
     npc: {fileID: 1925176083}
     destination: {fileID: 608444481}
-    moveSpeed: 4
-    blockPlayerMovement: 0
+    moveSpeed: 10
+    blockPlayerMovement: 1
   objectVisibilityEvents:
   - eventID: 0
     targetObject: {fileID: 4037660504556701509}
@@ -1076,8 +1076,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73bffb575d8cdcf42ba34ef7f5c34fae, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  typingSpeed: 0.04
-  submitCooldownDuration: 0
+  typingSpeed: 0.06
+  submitCooldownDuration: 1.2
   autoAdvanceDelay: 2
   loadGlobalsJSON: {fileID: 4900000, guid: 887664fee91ae02418ad84c36b9b5e18, type: 3}
   portraitFrame: {fileID: 177385318}
@@ -1528,7 +1528,7 @@ SpriteRenderer:
   m_LightmapParameters: {fileID: 0}
   m_SortingLayerID: 0
   m_SortingLayer: 0
-  m_SortingOrder: -97
+  m_SortingOrder: 16
   m_Sprite: {fileID: 21300000, guid: 5c8e37053017c0340b4f7d3d7a5b2f21, type: 3}
   m_Color: {r: 0, g: 0, b: 0, a: 1}
   m_FlipX: 0
@@ -2424,7 +2424,7 @@ Transform:
   m_GameObject: {fileID: 1261581312}
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 18.5, y: -6.61, z: 0}
-  m_LocalScale: {x: 96.32, y: 7.262337, z: 1}
+  m_LocalScale: {x: 148.092, y: 7.262337, z: 1}
   m_Children: []
   m_Father: {fileID: 502007011}
   m_RootOrder: 4
@@ -3857,14 +3857,62 @@ PrefabInstance:
   m_Modification:
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 8778231718302259970, guid: 9a4a3c0025137564b8092d31df55415c, type: 3}
+      propertyPath: m_fontColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8778231718302259970, guid: 9a4a3c0025137564b8092d31df55415c, type: 3}
+      propertyPath: m_fontColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8778231718302259970, guid: 9a4a3c0025137564b8092d31df55415c, type: 3}
+      propertyPath: m_fontColor.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8778231718302259970, guid: 9a4a3c0025137564b8092d31df55415c, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294967295
+      objectReference: {fileID: 0}
     - target: {fileID: 8778231718460349557, guid: 9a4a3c0025137564b8092d31df55415c, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 448415326}
+    - target: {fileID: 8778231719320092797, guid: 9a4a3c0025137564b8092d31df55415c, type: 3}
+      propertyPath: m_fontColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8778231719320092797, guid: 9a4a3c0025137564b8092d31df55415c, type: 3}
+      propertyPath: m_fontColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8778231719320092797, guid: 9a4a3c0025137564b8092d31df55415c, type: 3}
+      propertyPath: m_fontColor.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8778231719320092797, guid: 9a4a3c0025137564b8092d31df55415c, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294967295
+      objectReference: {fileID: 0}
     - target: {fileID: 8778231719489636187, guid: 9a4a3c0025137564b8092d31df55415c, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 
       objectReference: {fileID: 448415326}
+    - target: {fileID: 8778231719588019652, guid: 9a4a3c0025137564b8092d31df55415c, type: 3}
+      propertyPath: m_fontColor.b
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8778231719588019652, guid: 9a4a3c0025137564b8092d31df55415c, type: 3}
+      propertyPath: m_fontColor.g
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8778231719588019652, guid: 9a4a3c0025137564b8092d31df55415c, type: 3}
+      propertyPath: m_fontColor.r
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8778231719588019652, guid: 9a4a3c0025137564b8092d31df55415c, type: 3}
+      propertyPath: m_fontColor32.rgba
+      value: 4294967295
+      objectReference: {fileID: 0}
     - target: {fileID: 8778231719644753593, guid: 9a4a3c0025137564b8092d31df55415c, type: 3}
       propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
       value: 

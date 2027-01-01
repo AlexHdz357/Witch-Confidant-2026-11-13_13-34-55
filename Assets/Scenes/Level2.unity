@@ -1713,8 +1713,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 73bffb575d8cdcf42ba34ef7f5c34fae, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  typingSpeed: 0.04
-  submitCooldownDuration: 0
+  typingSpeed: 0.06
+  submitCooldownDuration: 1.2
   autoAdvanceDelay: 2
   loadGlobalsJSON: {fileID: 4900000, guid: 887664fee91ae02418ad84c36b9b5e18, type: 3}
   portraitFrame: {fileID: 177385318}
