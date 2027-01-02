@@ -1,5 +1,5 @@
 #mode:overhead #music:1 #loop:yes
-Hey, you there! #speaker: Warden
+Hey, you there! #speaker: Warden #audio:animal_crossing_low
 -> main
 
 === main ===
@@ -10,13 +10,13 @@ Hey, you there! #speaker: Warden
 -I can throw you in jail for obstructing the law, right?
 -Uhhh #speaker: Ranger
 #mode:screen
-What will you do?#layout:empty
+What will you do?#layout:empty #audio:animal_crossing_mid
     + Knockout warden #show: 1 #hide:0
         #mode: overhead
-        holy shit #speaker: Ranger
+        holy shit #speaker: Ranger #audio:animal_crossing_low
             ++Bribe
                 Hmm, don't mind if I do I guess. Thank you, weird little man. #speaker: Ranger #position:0 #position: 1,2 
-                #mode:screen #layout:empty
+                #mode:screen #layout:empty #audio:animal_crossing_mid
                         You turn a corner and quickly hide in the alleyway between a bakery and a pub. #hide:2 #hide:3
                             +++ Enter bakery
                             There's only one person in the bakery besides the owner.
@@ -28,9 +28,9 @@ What will you do?#layout:empty
                             -> END
 
             ++Intimidate
-                What did I do to you? Okay I get it chill bro. #speaker: Ranger #mode: overhead #position:1,2
+                What did I do to you? Okay I get it chill bro. #speaker: Ranger #mode: overhead #position:1,2 #audio:animal_crossing_low
                 
-                        Across the alleyway you can see a bakery and a pub. #mode:screen #layout: empty #hide:2 #hide:3
+                        Across the alleyway you can see a bakery and a pub. #mode:screen #layout: empty #hide:2 #hide:3 #audio:animal_crossing_mid
                             +++ Enter bakery
                             There's only one person in the bakery besides the owner.
                             #transition:Level5 #stop:1
@@ -40,7 +40,7 @@ What will you do?#layout:empty
                             #transition:Level4 #stop:1 
                             -> END
     
-    + Run away#hide:2 #hide:3 #position: 2
+    + Run away#hide:2 #hide:3 #position: 2 #audio:animal_crossing_mid
         Across the alleyway you can see a bakery and a pub.
         ++ Enter bakery
             There's only one person in the bakery besides the owner.
